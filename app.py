@@ -158,47 +158,49 @@ st.markdown(
         color: var(--cafe);
     }
     [data-testid="stHeader"] { background: transparent; }
-    /* Sidebar nativo: invertir el orden sin forzar position:fixed en el panel. */
+    /* Mantener la estructura nativa de Streamlit para que el menú
+       hamburguesa no desaparezca en escritorio ni en móviles. */
+    [data-testid="stHeader"] {
+        position: relative !important;
+        z-index: 100000 !important;
+        background: transparent !important;
+    }
     [data-testid="stAppViewContainer"] {
-        display: flex !important;
-        flex-direction: row-reverse !important;
         min-width: 0 !important;
     }
     [data-testid="stMain"] {
-        order: 1 !important;
         min-width: 0 !important;
         width: 100% !important;
-        flex: 1 1 auto !important;
     }
     [data-testid="stSidebar"] {
-        order: 2 !important;
-        flex: 0 0 auto !important;
         width: 19rem !important;
         min-width: 19rem !important;
         max-width: min(19rem, 86vw) !important;
         height: 100dvh !important;
         overflow-y: auto !important;
         background: #65301F !important;
-        border-left: 4px solid #D6B77A !important;
-        border-right: 0 !important;
-        box-shadow: -8px 0 24px rgba(56,39,31,.18);
+        border-right: 4px solid #D6B77A !important;
+        box-shadow: 8px 0 24px rgba(56,39,31,.18);
     }
-    /* Botón hamburguesa nativo en el extremo derecho. */
-    [data-testid="stSidebarCollapsedControl"] {
-        position: fixed !important;
-        top: 12px !important;
-        right: 12px !important;
-        left: auto !important;
-        z-index: 1000000 !important;
-        background: #65301F !important;
-        border: 2px solid #D6B77A !important;
-        border-radius: 10px !important;
+    /* Control nativo de abrir el menú cuando el sidebar está cerrado. */
+    [data-testid="stSidebarCollapsedControl"],
+    [data-testid="stSidebarCollapsedControl"] button {
+        position: relative !important;
+        z-index: 100001 !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
         min-width: 44px !important;
         min-height: 44px !important;
+    }
+    [data-testid="stSidebarCollapsedControl"] button {
+        background: #65301F !important;
+        color: #FFF9ED !important;
+        border: 2px solid #D6B77A !important;
+        border-radius: 10px !important;
         box-shadow: 0 2px 8px rgba(0,0,0,.18);
     }
     [data-testid="stSidebarCollapseButton"] {
-        margin-left: auto !important;
         min-width: 44px !important;
         min-height: 44px !important;
     }
