@@ -221,7 +221,7 @@ st.markdown(
     }
     [data-testid="stSidebarContent"] {
         height: 100% !important;
-        padding: 0 16px 24px 16px !important;
+        padding: 0 var(--menu-margen) 24px 16px !important;
     }
     [data-testid="stSidebarUserContent"] {
         padding-top: .5rem !important;
@@ -232,7 +232,7 @@ st.markdown(
         display: none !important;
     }
 
-    /* Botón de cerrar (✕) dentro del panel abierto, arriba a la derecha. */
+    /* Con el menú ABIERTO el botón ☰ sigue visible, en el mismo lugar (arriba a la derecha). */
     [data-testid="stSidebarHeader"] {
         display: flex !important;
         justify-content: flex-end !important;
@@ -266,19 +266,19 @@ st.markdown(
         display: none !important;
     }
     [data-testid="stSidebarCollapseButton"] button::after {
-        content: "✕";
+        content: "☰";
         position: absolute;
         inset: 0;
         display: flex;
         align-items: center;
         justify-content: center;
         color: #FFF9ED;
-        font-size: 1.3rem;
+        font-size: 1.6rem;
         line-height: 1;
         pointer-events: none;
     }
 
-    /* Botón hamburguesa (☰): visible solo con el menú CERRADO. */
+    /* Botón hamburguesa (☰) con el menú CERRADO: arriba a la derecha. */
     [data-testid="stSidebarCollapsedControl"],
     [data-testid="collapsedControl"],
     [data-testid="stExpandSidebarButton"] {
@@ -330,12 +330,6 @@ st.markdown(
         font-size: 1.6rem;
         line-height: 1;
         pointer-events: none;
-    }
-    /* Con el menú abierto, la hamburguesa se oculta (queda la ✕ del panel). */
-    .stApp:has([data-testid="stSidebar"][aria-expanded="true"]) [data-testid="stSidebarCollapsedControl"],
-    .stApp:has([data-testid="stSidebar"][aria-expanded="true"]) [data-testid="collapsedControl"],
-    .stApp:has([data-testid="stSidebar"][aria-expanded="true"]) [data-testid="stExpandSidebarButton"] {
-        display: none !important;
     }
     /* La barra de herramientas de Streamlit se corre para no quedar bajo el botón. */
     [data-testid="stToolbar"] {
