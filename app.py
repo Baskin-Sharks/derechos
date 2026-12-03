@@ -33,56 +33,56 @@ VIDEOS = [
         "numero": 1,
         "youtube_id": "rMizWVmnEZA",
         "titulo": "Derecho a tener derechos",
-        "pdf": "Acceso-Justicia-FINAL.pdf",
-        "tema_pdf": "Acceso a la justicia",
+        "pdf": "Derecho-FINAL.pdf",
+        "tema_pdf": "Derechos",
     },
     {
         "numero": 2,
         "youtube_id": "fMN7G4piQV0",
         "titulo": "Derecho a la educación",
-        "pdf": "Derecho-FINAL.pdf",
-        "tema_pdf": "Derechos",
+        "pdf": "Educacion-FINAL.pdf",
+        "tema_pdf": "Educación",
     },
     {
         "numero": 3,
         "youtube_id": "1ZD-S44Y36E",
         "titulo": "Derecho al acceso a la información",
-        "pdf": "Dignidad-FINAL.pdf",
-        "tema_pdf": "Dignidad",
+        "pdf": "Informacion-FINAL.pdf",
+        "tema_pdf": "Información",
     },
     {
         "numero": 4,
         "youtube_id": "KL3BpPgW2FY",
         "titulo": "Derecho a la participación política",
-        "pdf": "Educacion-FINAL.pdf",
-        "tema_pdf": "Educación",
+        "pdf": "Opinion-Politica-FINAL.pdf",
+        "tema_pdf": "Opinión política",
     },
     {
         "numero": 5,
         "youtube_id": "YurWptHGE5M",
         "titulo": "Derecho al acceso a la justicia",
-        "pdf": "Informacion-FINAL.pdf",
-        "tema_pdf": "Información",
+        "pdf": "Acceso-Justicia-FINAL.pdf",
+        "tema_pdf": "Acceso a la justicia",
     },
     {
         "numero": 6,
         "youtube_id": "p4gJn6G36VM",
         "titulo": "Derecho al trabajo",
-        "pdf": "Opinion-Politica-FINAL.pdf",
-        "tema_pdf": "Opinión política",
+        "pdf": "Trabajo-FINAL.pdf",
+        "tema_pdf": "Trabajo",
     },
     {
         "numero": 7,
         "youtube_id": "yTGCsf9OpmA",
         "titulo": "Derecho a la dignidad",
-        "pdf": "Trabajo-FINAL.pdf",
-        "tema_pdf": "Trabajo",
+        "pdf": "Dignidad-FINAL.pdf",
+        "tema_pdf": "Dignidad",
     },
 ]
 
 # IMPORTANTE:
-# La relación PDF-video anterior es provisional y se basa en el orden y los
-# nombres de archivo, no en una verificación del contenido audiovisual.
+# Los PDF se enlazan según el tema indicado en sus nombres de archivo.
+# Su contenido interno aún debe revisarse antes de confirmar el pareo temático.
 # Cambia el valor "pdf" del video correspondiente cuando confirmes el pareo.
 
 # Personajes inventados para demostrar cómo podría verse una conversación.
@@ -158,25 +158,32 @@ st.markdown(
         color: var(--cafe);
     }
     [data-testid="stHeader"] { background: transparent; }
-    /* Menú tipo panel desplegable: se abre/cierra con el control nativo de Streamlit. */
+    /* Sidebar nativo: invertir el orden sin forzar position:fixed en el panel. */
+    [data-testid="stAppViewContainer"] {
+        display: flex !important;
+        flex-direction: row-reverse !important;
+        min-width: 0 !important;
+    }
+    [data-testid="stMain"] {
+        order: 1 !important;
+        min-width: 0 !important;
+        width: 100% !important;
+        flex: 1 1 auto !important;
+    }
     [data-testid="stSidebar"] {
-        position: fixed !important;
-        top: 0 !important;
-        right: 0 !important;
-        left: auto !important;
+        order: 2 !important;
+        flex: 0 0 auto !important;
+        width: 19rem !important;
+        min-width: 19rem !important;
+        max-width: min(19rem, 86vw) !important;
         height: 100dvh !important;
-        width: min(310px, 86vw) !important;
-        min-width: min(310px, 86vw) !important;
-        max-width: min(310px, 86vw) !important;
-        z-index: 999999 !important;
         overflow-y: auto !important;
         background: #65301F !important;
         border-left: 4px solid #D6B77A !important;
         border-right: 0 !important;
-        padding: 22px 16px !important;
         box-shadow: -8px 0 24px rgba(56,39,31,.18);
     }
-    /* Botón hamburguesa a la derecha, visible sobre el contenido. */
+    /* Botón hamburguesa nativo en el extremo derecho. */
     [data-testid="stSidebarCollapsedControl"] {
         position: fixed !important;
         top: 12px !important;
@@ -186,10 +193,14 @@ st.markdown(
         background: #65301F !important;
         border: 2px solid #D6B77A !important;
         border-radius: 10px !important;
+        min-width: 44px !important;
+        min-height: 44px !important;
         box-shadow: 0 2px 8px rgba(0,0,0,.18);
     }
     [data-testid="stSidebarCollapseButton"] {
         margin-left: auto !important;
+        min-width: 44px !important;
+        min-height: 44px !important;
     }
     [data-testid="stSidebar"] * { color: #FFF9ED !important; }
     [data-testid="stSidebar"] h2 { font-size: 1.35rem; }
@@ -294,10 +305,14 @@ st.markdown(
     .right-card ul { margin-top: 6px; margin-bottom: 0; }
     @media (max-width: 800px) {
         [data-testid="stSidebar"] {
-            width: min(86vw, 310px) !important;
-            min-width: min(86vw, 310px) !important;
-            max-width: min(86vw, 310px) !important;
+            width: min(86vw, 19rem) !important;
+            min-width: min(86vw, 19rem) !important;
+            max-width: min(86vw, 19rem) !important;
             height: 100dvh !important;
+        }
+        [data-testid="stMain"] {
+            width: 100% !important;
+            min-width: 0 !important;
         }
         [data-testid="stMainBlockContainer"] {
             padding-top: 3.5rem;
@@ -663,9 +678,9 @@ elif pagina == "Galería audiovisual":
         "Mira cada video y encontrarás el documento de apoyo justo debajo.",
     )
     st.markdown(
-        '<div class="notice">Los títulos descriptivos pueden sustituirse por los títulos reales '
-        'de cada video. La correspondencia de los PDF con los videos está configurada '
-        'provisionalmente según el orden de los archivos.</div>',
+        '<div class="notice">Los títulos de los videos fueron provistos para este proyecto. '
+        'Los documentos se enlazan por el tema indicado en el nombre de cada PDF; '
+        'su contenido interno aún requiere revisión.</div>',
         unsafe_allow_html=True,
     )
     for video in VIDEOS:
