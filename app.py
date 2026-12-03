@@ -1,464 +1,267 @@
 """
-Aplicación educativa en Streamlit
----------------------------------
-- Fondo: #F0E7C7
-- Menú lateral a la DERECHA con: Derechos, Videos, Forum
-- Masonry de 2 columnas con 7 cartas (#AD6447), cada una con video y título abajo
-- Header que se oculta al hacer scroll hacia abajo y reaparece al subir
+Aprende y Participa: derechos de las personas de género no conforme (Puerto Rico)
 
 Ejecutar:  streamlit run app.py
+Videos:    guárdalos en la carpeta "videos" como 1.mp4, 2.mp4 ... 7.mp4
 """
+
+import html
+import json
+from datetime import datetime
+from pathlib import Path
 
 import streamlit as st
 import streamlit.components.v1 as components
 
 # ---------------------------------------------------------------------------
-# Configuración general
+# EDITA AQUÍ: títulos de tus videos (en orden)
 # ---------------------------------------------------------------------------
-st.set_page_config(
-    page_title="Aprende y Participa",
-    page_icon="📚",
-    layout="wide",
-    initial_sidebar_state="expanded",
-)
+TITULOS = [
+    "Título del video 1",
+    "Título del video 2",
+    "Título del video 3",
+    "Título del video 4",
+    "Título del video 5",
+    "Título del video 6",
+    "Título del video 7",
+]
 
-BG_COLOR = "#F0E7C7"
-CARD_COLOR = "#AD6447"
-MENU_COLOR = "E0D06E"
-TEXT_DARK = "#3B2A20"
-TEXT_LIGHT = "#FFF8E7"
+BASE = Path(__file__).parent
+VIDEOS_DIR = BASE / "videos"
+FORUM_FILE = BASE / "forum.json"
+EXTENSIONES = (".mp4", ".webm", ".m4v", ".mov")
 
-NUM_CARDS = 7
-# Alturas del espacio vacío de cada carta (px) -> efecto masonry
-PLACEHOLDER_HEIGHTS = [220, 300, 260, 340, 240, 300, 220]
+# ---------------------------------------------------------------------------
+# Contenido de derechos (revisado el 3 de diciembre de 2026)
+# ---------------------------------------------------------------------------
+REVISADO = "3 de diciembre de 2026"
 
 DERECHOS = [
-    ("Derecho a la educación", "Toda persona tiene derecho a recibir una educación gratuita y de calidad."),
-    ("Derecho a la igualdad", "Todas las personas son iguales ante la ley y merecen el mismo trato."),
-    ("Libertad de expresión", "Puedes expresar tus ideas y opiniones libremente y con respeto."),
-    ("Derecho a la salud", "Tienes derecho a acceder a servicios de salud y a una vida saludable."),
-    ("Derecho a la participación", "Puedes participar en las decisiones que afectan tu comunidad."),
-    ("Derecho a la protección", "Toda persona debe ser protegida contra el abuso, la violencia y la explotación."),
+    (
+        "Empleo",
+        "La Ley 22 de 2013 prohíbe el discrimen por identidad de género en el empleo, "
+        "público o privado.",
+        "Ley 22-2013",
+        "https://bvirtualogp.pr.gov/ogp/Bvirtual/leyesreferencia/PDF/Derechos%20Civiles/22-2013/22-2013.pdf",
+    ),
+    (
+        "Certificado de nacimiento (hombre o mujer)",
+        "Las personas trans nacidas en Puerto Rico que se identifican como hombre o mujer "
+        "pueden enmendar el marcador de género de su certificado.",
+        "Lambda Legal",
+        "https://lambdalegal.org/newsroom/de-la-fuentes-diaz_pr_20260903_ll-disappointed-by-the-first-circuit-decision-on-birth-certificate-case/",
+    ),
+]
+
+LIMITES = [
+    (
+        'Marcador "X" para personas no binarias',
+        "El 1 de septiembre de 2026, el Primer Circuito revocó el fallo que lo permitía. "
+        "El caso regresó al Tribunal de Distrito.",
+        "Opinión del Primer Circuito",
+        "https://law.justia.com/cases/federal/appellate-courts/ca1/25-1638/25-1638-2026-09-01.html",
+    ),
+    (
+        "Baños en instalaciones gubernamentales",
+        "La Ley 26-2026 prohíbe los baños mixtos o neutros de uso múltiple en instalaciones "
+        "del gobierno, incluida la Universidad de Puerto Rico.",
+        "ACLU de Puerto Rico",
+        "https://www.aclu-pr.org/press-releases/during-pride-month-aclu-of-puerto-rico-renews-alert-over-legislative-threats-to-lgbtq-rights/",
+    ),
+    (
+        "Atención de afirmación de género",
+        "La Ley 63-2025 la prohíbe para menores de 21 años.",
+        "Lawyers for Good Government",
+        "https://transrights.lawyersforgoodgovernment.org/transgender-rights-law/puerto+rico/r/recklmoo7RJ1uf0eZ",
+    ),
 ]
 
 # ---------------------------------------------------------------------------
-# Estilos (CSS)
+# Estilos
 # ---------------------------------------------------------------------------
+st.set_page_config(page_title="Aprende y Participa", page_icon="📚",
+                   layout="wide", initial_sidebar_state="expanded")
+
 CSS = """
 <style>
-/* ---------- Fondo ---------- */
-html, body, .stApp,
-[data-testid="stAppViewContainer"],
-[data-testid="stMain"],
-section.main {
-    background-color: __BG__ !important;
-}
+.stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] { background:#F0E7C7 !important; }
+.stApp { color:#3B2A20; }
+[data-testid="stHeader"] { display:none !important; }
+#MainMenu, footer { visibility:hidden; }
 
-/* ---------- Ocultar header nativo de Streamlit ---------- */
-[data-testid="stHeader"] { display: none !important; }
-#MainMenu, footer { visibility: hidden; }
+#app-header { position:fixed; top:0; left:0; right:0; height:60px; z-index:1000000;
+  display:flex; align-items:center; justify-content:space-between; padding:0 16px;
+  background:#3B2A20; color:#FFF8E7; transition:transform .3s ease; }
+#app-header.header-hidden { transform:translateY(-100%); }
+#app-header .brand { font-weight:800; }
+#app-header .section { font-weight:400; opacity:.85; }
+#hamburger { width:44px; height:44px; flex-shrink:0; background:transparent; border:0;
+  color:#FFF8E7; font-size:1.7rem; cursor:pointer; }
 
-/* ---------- Header propio con hide-on-scroll ---------- */
-#app-header {
-    position: fixed;
-    top: 0; left: 0; right: 0;
-    height: 60px;
-    z-index: 1000000;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 20px 0 28px;
-    background: __DARK__;
-    color: __LIGHT__;
-    box-shadow: 0 2px 10px #00000044;
-    transition: transform .3s ease;
-    font-family: "Segoe UI", system-ui, sans-serif;
-}
-#app-header.header-hidden { transform: translateY(-100%); }
-#app-header .brand { font-size: 1.2rem; font-weight: 800; letter-spacing: .5px; }
+[data-testid="stSidebar"] { position:fixed !important; top:0 !important; right:0 !important;
+  left:auto !important; height:100dvh !important; width:280px !important;
+  min-width:280px !important; max-width:280px !important; z-index:999999 !important;
+  background:#8F4E37 !important; padding-top:70px;
+  transform:translateX(105%) !important; visibility:hidden; transition:transform .3s ease; }
+body.menu-open [data-testid="stSidebar"] { transform:translateX(0) !important; visibility:visible; }
+[data-testid="stSidebarCollapseButton"], [data-testid="stSidebarCollapsedControl"],
+[data-testid="stSidebarResizeHandle"] { display:none !important; }
+[data-testid="stSidebar"] * { color:#FFF8E7 !important; }
+[data-testid="stSidebar"] div[role="radiogroup"] label { width:100%; padding:10px 14px;
+  border-radius:10px; background:#ffffff1a; margin-bottom:6px; }
+[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) { background:#E0D06E; }
+[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) * { color:#3B2A20 !important; }
 
-/* ---------- Botón hamburger (derecha) ---------- */
-#hamburger {
-    width: 44px; height: 44px;
-    background: transparent;
-    border: none;
-    border-radius: 10px;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    padding: 0;
-}
-#hamburger:hover { background: #ffffff22; }
-#hamburger span {
-    display: block;
-    width: 24px; height: 3px;
-    background: __LIGHT__;
-    border-radius: 2px;
-    transition: transform .25s ease, opacity .25s ease;
-}
-body.menu-open #hamburger span:nth-child(1) { transform: translateY(9px) rotate(45deg); }
-body.menu-open #hamburger span:nth-child(2) { opacity: 0; }
-body.menu-open #hamburger span:nth-child(3) { transform: translateY(-9px) rotate(-45deg); }
+[data-testid="stMainBlockContainer"] { padding-top:84px !important; max-width:1100px; }
+.page-title { font-size:2rem; font-weight:800; color:#3B2A20; }
+.page-sub { color:#3B2A20; margin-bottom:12px; }
 
-/* ---------- Side menu (drawer a la derecha) ---------- */
-[data-testid="stSidebar"],
-[data-testid="stSidebar"][aria-expanded="true"],
-[data-testid="stSidebar"][aria-expanded="false"] {
-    position: fixed !important;
-    top: 0 !important;
-    right: 0 !important;
-    left: auto !important;
-    height: 100vh !important;
-    width: 280px !important;
-    min-width: 280px !important;
-    max-width: 280px !important;
-    margin: 0 !important;
-    z-index: 999999 !important;
-    background-color: __CARD__ !important;
-    border: none !important;
-    box-shadow: -6px 0 18px #00000040;
-    padding-top: 76px;
-    transform: translateX(105%) !important;
-    visibility: hidden;
-    transition: transform .3s ease, visibility 0s linear .3s;
-}
-body.menu-open [data-testid="stSidebar"] {
-    transform: translateX(0) !important;
-    visibility: visible;
-    transition: transform .3s ease, visibility 0s;
-}
-[data-testid="stSidebarCollapseButton"],
-[data-testid="stSidebarCollapsedControl"] { display: none !important; }
+/* Masonry: 2 columnas en computadora, 1 en celular, siempre en orden */
+.st-key-masonry { display:block !important; column-count:2; column-gap:16px; }
+.st-key-masonry > * { display:inline-block; width:100% !important; break-inside:avoid; margin-bottom:16px; }
+[class*="st-key-card-"] { background:#8F4E37; border-radius:16px; padding:14px; }
+.card-title { color:#FFF8E7; font-weight:700; font-size:1.05rem; }
+.placeholder { display:flex; align-items:center; justify-content:center; text-align:center;
+  padding:12px; border:2px dashed #FFF8E7; border-radius:12px; color:#FFF8E7; }
+@media (max-width:640px) { .st-key-masonry { column-count:1; } }
 
-[data-testid="stSidebar"] * { color: __LIGHT__ !important; }
-[data-testid="stSidebar"] h2 { font-weight: 800; letter-spacing: .5px; }
-
-[data-testid="stSidebar"] div[role="radiogroup"] { gap: 8px; }
-[data-testid="stSidebar"] div[role="radiogroup"] > label {
-    background: #ffffff1a;
-    border-radius: 12px;
-    padding: 10px 14px;
-    width: 100%;
-    transition: background .2s ease, transform .2s ease;
-    cursor: pointer;
-}
-[data-testid="stSidebar"] div[role="radiogroup"] > label:hover {
-    background: #ffffff33;
-    transform: translateX(-4px);
-}
-[data-testid="stSidebar"] div[role="radiogroup"] > label:has(input:checked) {
-    background: __BG__;
-}
-[data-testid="stSidebar"] div[role="radiogroup"] > label:has(input:checked) * {
-    color: __DARK__ !important;
-    font-weight: 700;
-}
-[data-testid="stSidebar"] div[role="radiogroup"] > label > div:first-child { display: none; }
-
-/* ---------- Contenido ---------- */
-[data-testid="stMainBlockContainer"],
-.block-container {
-    padding-top: 90px !important;
-    max-width: 1100px;
-}
-.page-title { font-size: 2rem; font-weight: 800; color: __DARK__; margin-bottom: 4px; }
-.page-sub { color: __DARK__; opacity: .75; margin-bottom: 24px; }
-
-/* ---------- Cartas del masonry ---------- */
-[class*="st-key-card-"] {
-    background: __CARD__;
-    border-radius: 16px;
-    padding: 14px;
-    margin-bottom: 8px;
-    box-shadow: 0 6px 16px #3b2a2033;
-}
-.placeholder {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    background: #ffffff1f;
-    border: 2px dashed #fff8e7aa;
-    border-radius: 12px;
-    color: __LIGHT__;
-    font-size: 2rem;
-    margin-top: 6px;
-}
-.placeholder span { font-size: .95rem; opacity: .9; }
-
-/* Uploader dentro de la carta */
-[class*="st-key-card-"] [data-testid="stFileUploaderDropzone"] {
-    background: #ffffff22;
-    border: 2px dashed #fff8e7aa;
-    border-radius: 12px;
-}
-[class*="st-key-card-"] [data-testid="stFileUploaderDropzone"] *,
-[class*="st-key-card-"] [data-testid="stFileUploader"] small,
-[class*="st-key-card-"] [data-testid="stFileUploaderFile"] * {
-    color: __LIGHT__ !important;
-}
-[class*="st-key-card-"] [data-testid="stFileUploaderDropzone"] button {
-    background: __DARK__;
-    border: none;
-    border-radius: 8px;
-}
-[class*="st-key-card-"] video {
-    border-radius: 12px;
-    width: 100%;
-    margin-top: 6px;
-}
-/* Título en la parte inferior */
-[class*="st-key-card-"] input {
-    background: __LIGHT__ !important;
-    color: __DARK__ !important;
-    border-radius: 10px;
-    font-weight: 700;
-}
-
-/* ---------- Derechos / Forum ---------- */
-.rights-card, .post {
-    background: __CARD__;
-    color: __LIGHT__;
-    border-radius: 14px;
-    padding: 16px 20px;
-    margin-bottom: 14px;
-    box-shadow: 0 4px 12px #3b2a2033;
-}
-.rights-card h4 { margin: 0 0 6px 0; color: __LIGHT__ !important; }
-.rights-card p { margin: 0; }
-.post .author { font-weight: 800; margin-bottom: 4px; }
-
-.stButton > button, .stFormSubmitButton > button {
-    background: __CARD__;
-    color: __LIGHT__;
-    border: none;
-    border-radius: 10px;
-    font-weight: 700;
-}
-.stButton > button:hover, .stFormSubmitButton > button:hover {
-    background: __DARK__;
-    color: __LIGHT__;
-}
+.info, .post { background:#8F4E37; color:#FFF8E7; border-radius:14px; padding:16px 20px;
+  overflow-wrap:anywhere; }
+.info h4 { margin:0 0 6px; padding:0; color:#FFF8E7; }
+.info a { color:#FFF8E7; text-decoration:underline; }
+.post p { margin:4px 0 0; white-space:pre-wrap; }
+[data-testid="stWidgetLabel"] * { color:#3B2A20 !important; }
+.stFormSubmitButton button { background:#8F4E37; color:#FFF8E7; border:0; font-weight:700; }
 </style>
 """
 
-CSS = (
-    CSS.replace("__BG__", BG_COLOR)
-    .replace("__CARD__", CARD_COLOR)
-    .replace("__DARK__", TEXT_DARK)
-    .replace("__LIGHT__", TEXT_LIGHT)
-)
-
-HEADER_HTML = """
-<div id="app-header">
-    <span class="brand">📚 Aprende y Participa</span>
-    <button id="hamburger" aria-label="Abrir menú" type="button">
-        <span></span><span></span><span></span>
-    </button>
-</div>
-"""
-
-# JS: hamburger (abrir/cerrar menú) + hide-on-scroll del header.
-# Corre en un iframe same-origin y trabaja sobre el documento padre.
-BEHAVIOR_JS = """
+# El script se inserta una sola vez en la página principal para que no dependa del iframe.
+JS = """
 <script>
-(function () {
-    const parentWin = window.parent;
-    const doc = parentWin.document;
-
-    /* ---------- Hamburger menu ---------- */
-    if (!parentWin.__menuReady) {
-        parentWin.__menuReady = true;
-
-        doc.addEventListener("click", function (e) {
-            const t = e.target;
-            const isBurger = t.closest && t.closest("#hamburger");
-            const inSidebar = t.closest && t.closest('[data-testid="stSidebar"]');
-
-            if (isBurger) {
-                doc.body.classList.toggle("menu-open");
-            } else if (inSidebar) {
-                // al elegir una opción del menú, se cierra
-                if (t.closest("label")) {
-                    setTimeout(function () { doc.body.classList.remove("menu-open"); }, 250);
-                }
-            } else {
-                doc.body.classList.remove("menu-open");   // clic fuera del menú
-            }
-        });
-    }
-
-    /* ---------- Hide-on-scroll ---------- */
-    function setupScroll() {
-        const header = doc.getElementById("app-header");
-        if (!header) { return false; }
-        if (parentWin.__hideOnScrollReady) { return true; }
-        parentWin.__hideOnScrollReady = true;
-
-        const targets = [
-            doc.querySelector('[data-testid="stMain"]'),
-            doc.querySelector('section.main'),
-            doc.querySelector('[data-testid="stAppViewContainer"]'),
-        ].filter(Boolean);
-
-        let lastY = 0;
-        const THRESHOLD = 8;
-
-        function onScroll(e) {
-            const el = e.target === doc ? doc.documentElement : e.target;
-            const y = el.scrollTop || 0;
-            if (Math.abs(y - lastY) < THRESHOLD) { return; }
-            const h = doc.getElementById("app-header");
-            if (!h) { return; }
-            if (y > lastY && y > 60) {
-                h.classList.add("header-hidden");      // bajando
-            } else {
-                h.classList.remove("header-hidden");   // subiendo
-            }
-            lastY = y;
-        }
-
-        targets.forEach(function (t) { t.addEventListener("scroll", onScroll, { passive: true }); });
-        parentWin.addEventListener("scroll", onScroll, { passive: true });
-        return true;
-    }
-
-    let tries = 0;
-    const timer = setInterval(function () {
-        tries += 1;
-        if (setupScroll() || tries > 40) { clearInterval(timer); }
-    }, 250);
-})();
+const doc = window.parent.document;
+if (!doc.getElementById("app-behavior")) {
+  const s = doc.createElement("script");
+  s.id = "app-behavior";
+  s.textContent = `
+    document.addEventListener("click", e => {
+      if (e.target.closest("#hamburger")) document.body.classList.toggle("menu-open");
+      else if (!e.target.closest('[data-testid="stSidebar"]') || e.target.closest("label"))
+        document.body.classList.remove("menu-open");
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") document.body.classList.remove("menu-open");
+    });
+    let lastY = 0;
+    document.addEventListener("scroll", e => {
+      const el = e.target === document ? document.documentElement : e.target;
+      if (!el.matches('html, [data-testid="stMain"], [data-testid="stAppViewContainer"]')) return;
+      const y = el.scrollTop, h = document.getElementById("app-header");
+      if (!h || Math.abs(y - lastY) < 8) return;
+      h.classList.toggle("header-hidden", y > lastY && y > 60);
+      lastY = y;
+    }, true);
+  `;
+  doc.body.appendChild(s);
+}
 </script>
 """
 
 
-# ---------------------------------------------------------------------------
-# Vistas
-# ---------------------------------------------------------------------------
-def render_card(index: int) -> None:
-    """Carta vacía: subir video + título en la parte inferior."""
-    with st.container(key=f"card-{index}"):
-        video = st.file_uploader(
-            f"Video {index + 1}",
-            type=["mp4", "mov", "webm", "m4v"],
-            key=f"video_{index}",
-            label_visibility="collapsed",
-        )
-        if video is not None:
-            st.video(video)
-        else:
-            height = PLACEHOLDER_HEIGHTS[index % len(PLACEHOLDER_HEIGHTS)]
-            st.markdown(
-                f'<div class="placeholder" style="height:{height}px;">🎬'
-                f"<span>Carta vacía · sube un video</span></div>",
-                unsafe_allow_html=True,
-            )
-        st.text_input(
-            f"Título {index + 1}",
-            key=f"title_{index}",
-            placeholder="Escribe un título…",
-            label_visibility="collapsed",
-        )
+def titulo_pagina(titulo: str, subtitulo: str) -> None:
+    st.markdown(f'<div class="page-title">{titulo}</div><div class="page-sub">{subtitulo}</div>',
+                unsafe_allow_html=True)
+
+
+def buscar_video(numero: int):
+    if not VIDEOS_DIR.exists():
+        return None
+    for archivo in sorted(VIDEOS_DIR.iterdir()):
+        if archivo.stem == str(numero) and archivo.suffix.lower() in EXTENSIONES:
+            return archivo
+    return None
 
 
 def view_videos() -> None:
-    st.markdown('<div class="page-title">🎬 Videos</div>', unsafe_allow_html=True)
-    st.markdown(
-        '<div class="page-sub">Sube un video y ponle título a cada carta.</div>',
-        unsafe_allow_html=True,
-    )
+    titulo_pagina("🎬 Videos", "Mira y aprende.")
+    with st.container(key="masonry"):
+        for i, titulo in enumerate(TITULOS):
+            numero = i + 1
+            with st.container(key=f"card-{numero}"):
+                video = buscar_video(numero)
+                if video:
+                    st.video(str(video))
+                else:
+                    alto = [180, 240, 200, 260][i % 4]
+                    st.markdown(f'<div class="placeholder" style="height:{alto}px">'
+                                f'🎬 Video {numero} próximamente</div>', unsafe_allow_html=True)
+                st.markdown(f'<div class="card-title">{html.escape(titulo)}</div>',
+                            unsafe_allow_html=True)
 
-    # Masonry de 2 columnas: cartas 1,3,5,7 a la izquierda y 2,4,6 a la derecha.
-    # Al variar la altura de cada carta, las columnas quedan escalonadas.
-    col_left, col_right = st.columns(2, gap="medium")
-    for i in range(NUM_CARDS):
-        with (col_left if i % 2 == 0 else col_right):
-            render_card(i)
+
+def tarjetas(lista) -> None:
+    for titulo, texto, fuente, url in lista:
+        st.markdown(
+            f'<div class="info"><h4>{titulo}</h4><div>{texto}</div>'
+            f'<a href="{url}" target="_blank">Fuente: {fuente}</a></div>',
+            unsafe_allow_html=True)
 
 
 def view_derechos() -> None:
-    st.markdown('<div class="page-title">⚖️ Derechos</div>', unsafe_allow_html=True)
-    st.markdown(
-        '<div class="page-sub">Conoce los derechos fundamentales que te protegen.</div>',
-        unsafe_allow_html=True,
-    )
-    for titulo, texto in DERECHOS:
-        st.markdown(
-            f'<div class="rights-card"><h4>{titulo}</h4><p>{texto}</p></div>',
-            unsafe_allow_html=True,
-        )
+    titulo_pagina("⚖️ Derechos", "Personas de género no conforme en Puerto Rico.")
+    st.subheader("Derechos y protecciones")
+    tarjetas(DERECHOS)
+    st.subheader("Límites actuales")
+    tarjetas(LIMITES)
+    st.caption(f"Revisado el {REVISADO}. Las leyes y los casos pueden cambiar. "
+               "Esto es material educativo, no asesoría legal.")
 
 
-def _esc(text: str) -> str:
-    return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+def leer_posts() -> list:
+    try:
+        return json.loads(FORUM_FILE.read_text(encoding="utf-8"))
+    except (FileNotFoundError, json.JSONDecodeError):
+        return []
 
 
 def view_forum() -> None:
-    st.markdown('<div class="page-title">💬 Forum</div>', unsafe_allow_html=True)
-    st.markdown(
-        '<div class="page-sub">Comparte tus preguntas y opiniones con la comunidad.</div>',
-        unsafe_allow_html=True,
-    )
-
-    if "posts" not in st.session_state:
-        st.session_state.posts = [
-            {"autor": "Ana", "mensaje": "¿Dónde puedo aprender más sobre mis derechos como estudiante?"},
-            {"autor": "Luis", "mensaje": "El video sobre igualdad me pareció muy claro. ¡Gracias!"},
-        ]
-
-    with st.form("nuevo_post", clear_on_submit=True):
-        autor = st.text_input("Tu nombre")
-        mensaje = st.text_area("Mensaje")
+    titulo_pagina("💬 Forum", "Participa con respeto. Puedes usar un seudónimo y no compartas datos personales.")
+    with st.form("nuevo_post", clear_on_submit=False):
+        autor = st.text_input("Nombre o seudónimo (opcional)", max_chars=40)
+        mensaje = st.text_area("Mensaje", max_chars=500)
         enviar = st.form_submit_button("Publicar")
 
     if enviar:
-        if autor.strip() and mensaje.strip():
-            st.session_state.posts.insert(
-                0, {"autor": autor.strip(), "mensaje": mensaje.strip()}
-            )
-            st.rerun()
+        if mensaje.strip():
+            posts = leer_posts()
+            posts.insert(0, {"autor": autor.strip() or "Anónimo", "mensaje": mensaje.strip(),
+                             "fecha": datetime.now().strftime("%d/%m/%Y")})
+            FORUM_FILE.write_text(json.dumps(posts, ensure_ascii=False, indent=2), encoding="utf-8")
+            st.success("Mensaje publicado.")
         else:
-            st.warning("Escribe tu nombre y un mensaje antes de publicar.")
+            st.warning("Escribe un mensaje antes de publicar.")
 
-    for p in st.session_state.posts:
-        st.markdown(
-            f'<div class="post"><div class="author">{_esc(p["autor"])}</div>'
-            f'{_esc(p["mensaje"])}</div>',
-            unsafe_allow_html=True,
-        )
-
-
-# ---------------------------------------------------------------------------
-# Main
-# ---------------------------------------------------------------------------
-def main() -> None:
-    st.markdown(CSS, unsafe_allow_html=True)
-    st.markdown(HEADER_HTML, unsafe_allow_html=True)
-
-    with st.sidebar:
-        st.markdown("## Menú")
-        pagina = st.radio(
-            "Navegación",
-            ["Derechos", "Videos", "Forum"],
-            index=1,
-            label_visibility="collapsed",
-        )
-
-    if pagina == "Derechos":
-        view_derechos()
-    elif pagina == "Videos":
-        view_videos()
-    else:
-        view_forum()
-
-    # Comportamiento: hamburger + hide-on-scroll (iframe de altura 0)
-    components.html(BEHAVIOR_JS, height=0)
+    posts = leer_posts()
+    if not posts:
+        st.write("Todavía no hay mensajes. Sé la primera persona en participar.")
+    for p in posts:
+        st.markdown(f'<div class="post"><b>{html.escape(p["autor"])}</b> · {p["fecha"]}'
+                    f'<p>{html.escape(p["mensaje"]).replace(chr(10), "<br>")}</p></div>',
+                    unsafe_allow_html=True)
 
 
-if __name__ == "__main__":
-    main()
+VISTAS = {"Derechos": view_derechos, "Videos": view_videos, "Forum": view_forum}
+
+st.markdown(CSS, unsafe_allow_html=True)
+with st.sidebar:
+    st.markdown("## Menú")
+    pagina = st.radio("Navegación", list(VISTAS), index=1, key="pagina",
+                      label_visibility="collapsed")
+
+st.markdown(
+    f'<div id="app-header"><span class="brand">📚 Aprende y Participa '
+    f'<span class="section">· {pagina}</span></span>'
+    f'<button id="hamburger" type="button" aria-label="Abrir o cerrar menú">☰</button></div>',
+    unsafe_allow_html=True)
+
+VISTAS[pagina]()
+components.html(JS, height=0)
