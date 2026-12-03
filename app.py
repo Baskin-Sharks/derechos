@@ -125,12 +125,39 @@ st.markdown("""
 --terracota:#87452F; --borde:#C9B99B; }
 .stApp,[data-testid="stAppViewContainer"],[data-testid="stMain"] {
  background:var(--crema); color:var(--cafe); }
-[data-testid="stHeader"] { position:relative!important; z-index:100000!important; background:transparent!important; }
-[data-testid="stSidebar"] { background:#65301F!important; border-right:4px solid #D6B77A!important; }
+/* Encabezado y botón hamburguesa: siempre visibles y alineados a la derecha. */
+[data-testid="stHeader"] {
+ position:relative!important; z-index:100000!important; background:transparent!important;
+}
+[data-testid="stSidebarCollapsedControl"] {
+ position:fixed!important; top:.65rem!important; right:1rem!important; left:auto!important;
+ z-index:100001!important; visibility:visible!important; opacity:1!important;
+ pointer-events:auto!important;
+}
+[data-testid="stSidebarCollapsedControl"] button,
+[data-testid="stSidebarCollapseButton"] button {
+ min-width:44px!important; min-height:44px!important; border-radius:10px!important;
+ background:#65301F!important; color:#FFF9ED!important; border:2px solid #D6B77A!important;
+ box-shadow:0 2px 8px rgba(0,0,0,.18)!important;
+}
+/* Panel lateral a la derecha, tanto al abrir como al cerrar. */
+[data-testid="stSidebar"] {
+ position:fixed!important; left:auto!important; right:0!important;
+ background:#65301F!important; border-right:0!important;
+ border-left:4px solid #D6B77A!important;
+}
 [data-testid="stSidebar"] * { color:#FFF9ED!important; }
-[data-testid="stSidebar"] div[role="radiogroup"] label { padding:11px; margin:7px 0;
- border:1px solid #D6B77A; border-radius:11px; background:#87452F; min-height:44px; }
-[data-testid="stMainBlockContainer"] { max-width:1100px; padding-top:2rem; padding-bottom:4rem; }
+[data-testid="stSidebar"] div[role="radiogroup"] label {
+ padding:11px; margin:7px 0; border:1px solid #D6B77A;
+ border-radius:11px; background:#87452F; min-height:44px;
+}
+[data-testid="stMainBlockContainer"] {
+ width:100%!important; max-width:1100px; margin-inline:auto!important;
+ padding:2.5rem clamp(1rem,3vw,2rem) 4rem!important;
+}
+[data-testid="stAppViewContainer"], [data-testid="stMain"], section.main {
+ min-width:0!important; width:100%!important;
+}
 h1,h2,h3,h4,p,li,label { color:var(--cafe); }
 .hero { background:var(--cafe); color:#FFF8E9; border-radius:22px;
  padding:clamp(24px,5vw,52px); margin-bottom:24px; }
@@ -147,7 +174,17 @@ h1,h2,h3,h4,p,li,label { color:var(--cafe); }
 a { color:#71351F!important; }
 button,[data-testid="stLinkButton"] a { min-height:44px; }
 a:focus,button:focus,input:focus { outline:3px solid #1F5D78!important; outline-offset:3px!important; }
-@media(max-width:640px) { [data-testid="stMainBlockContainer"] { padding-left:1rem; padding-right:1rem; } .hero { border-radius:14px; } }
+@media(max-width:800px) {
+ [data-testid="stSidebar"] { width:min(86vw,19rem)!important; min-width:min(86vw,19rem)!important;
+   max-width:min(86vw,19rem)!important; height:100dvh!important; }
+ [data-testid="stSidebarCollapsedControl"] { top:.5rem!important; right:.65rem!important; }
+ [data-testid="stMainBlockContainer"] { padding:3.5rem 1rem 2.5rem!important; }
+ .hero { border-radius:14px; }
+}
+@media(min-width:801px) {
+ [data-testid="stSidebar"] { width:19rem!important; min-width:19rem!important;
+   max-width:19rem!important; height:100dvh!important; }
+}
 </style>
 """, unsafe_allow_html=True)
 
