@@ -152,6 +152,9 @@ st.markdown(
         --terracota-oscuro: #65301F;
         --oliva: #596044;
         --borde: #C9B99B;
+        --amarillo: #F1D9A7;
+        --amarillo-oscuro: #E6C98C;
+        --amarillo-borde: #8B6B35;
     }
     .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
         background: var(--crema);
@@ -159,7 +162,7 @@ st.markdown(
     }
     [data-testid="stHeader"] { background: transparent; }
 
-    /* Menú tipo panel desplegable: se abre/cierra con el control nativo de Streamlit. */
+    /* ---------- Menú lateral: panel desplegable a la derecha ---------- */
     [data-testid="stSidebar"] {
         position: fixed !important;
         top: 0 !important;
@@ -176,29 +179,72 @@ st.markdown(
         border-right: 0 !important;
         padding: 22px 16px !important;
         box-shadow: -8px 0 24px rgba(56,39,31,.18);
+        transition: transform .25s ease;
+    }
+    /* Cuando está cerrado, se esconde hacia la derecha (no a la izquierda). */
+    [data-testid="stSidebar"][aria-expanded="false"] {
+        transform: translateX(110%) !important;
+        visibility: hidden !important;
+        box-shadow: none !important;
+    }
+    [data-testid="stSidebar"][aria-expanded="true"] {
+        transform: translateX(0) !important;
+        visibility: visible !important;
     }
 
-    /* Menú hamburguesa fijo a la derecha, visible sobre el contenido. */
-    [data-testid="stSidebarCollapsedControl"] {
+    /* Botón hamburguesa (☰) fijo arriba a la derecha, siempre visible. */
+    [data-testid="stSidebarCollapsedControl"],
+    [data-testid="collapsedControl"],
+    [data-testid="stExpandSidebarButton"] {
         position: fixed !important;
         top: 12px !important;
         right: 12px !important;
         left: auto !important;
+        bottom: auto !important;
         z-index: 1000000 !important;
         display: flex !important;
         visibility: visible !important;
         opacity: 1 !important;
+        transform: none !important;
         background: #65301F !important;
         border: 2px solid #D6B77A !important;
         border-radius: 10px !important;
-        box-shadow: 0 2px 8px rgba(0,0,0,.18);
+        box-shadow: 0 2px 8px rgba(0,0,0,.25);
+        width: 48px !important;
+        height: 48px !important;
+        min-height: 48px !important;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
     }
-
-    /* Botón para cerrar el menú */
+    [data-testid="stSidebarCollapsedControl"] *,
+    [data-testid="collapsedControl"] *,
+    [data-testid="stExpandSidebarButton"] * {
+        color: transparent !important;
+        fill: transparent !important;
+        font-size: 0 !important;
+    }
+    [data-testid="stSidebarCollapsedControl"] svg,
+    [data-testid="collapsedControl"] svg,
+    [data-testid="stExpandSidebarButton"] svg {
+        display: none !important;
+    }
+    [data-testid="stSidebarCollapsedControl"]::after,
+    [data-testid="collapsedControl"]::after,
+    [data-testid="stExpandSidebarButton"]::after {
+        content: "☰";
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #FFF9ED;
+        font-size: 1.6rem;
+        line-height: 1;
+        pointer-events: none;
+    }
     [data-testid="stSidebarCollapseButton"] {
         margin-left: auto !important;
-        background: #65301F !important;
-        color: #FFF9ED !important;
     }
 
     [data-testid="stSidebar"] * { color: #FFF9ED !important; }
@@ -223,6 +269,7 @@ st.markdown(
         color: #38271F !important;
         font-weight: 800 !important;
     }
+
     [data-testid="stMainBlockContainer"] {
         max-width: 1100px;
         padding-top: 2rem;
@@ -259,28 +306,68 @@ st.markdown(
     }
     .museum-card h3 { margin-top: 0; }
 
-    /* Cartas del mapa del museo */
-    .map-card-button div[data-testid="stButton"] button {
+    /* ---------- Cartas del Mapa del museo (amarillas) ---------- */
+    [class*="st-key-mapa_"] button {
         width: 100%;
-        min-height: 142px;
+        min-height: 150px;
         height: 100%;
-        white-space: pre-wrap;
-        text-align: left;
-        display: block;
+        display: flex;
+        align-items: flex-start;
+        justify-content: flex-start;
         padding: 18px 20px;
-        border-radius: 18px !important;
-        border: 2px solid #C9B99B !important;
-        background: #E9DDC5 !important;
-        color: #38271F !important;
+        border-radius: 18px;
+        border: 2px solid var(--amarillo-borde);
+        background: var(--amarillo) !important;
+        color: var(--cafe);
+        box-shadow: 0 3px 0 rgba(56,39,31,.12);
+    }
+    [class*="st-key-mapa_"] button div,
+    [class*="st-key-mapa_"] button p {
+        text-align: left !important;
+        white-space: pre-wrap;
+        color: var(--cafe) !important;
         font-size: 1rem;
         font-weight: 650;
-        box-shadow: 0 3px 0 rgba(56,39,31,.08);
     }
-    .map-card-button div[data-testid="stButton"] button:hover {
-        background: #F1D9A7 !important;
-        border-color: #87452F !important;
-        color: #38271F !important;
+    [class*="st-key-mapa_"] button:hover {
+        border-color: var(--terracota);
+        background: var(--amarillo-oscuro) !important;
     }
+    [class*="st-key-mapa_"] button:hover p {
+        color: var(--terracota-oscuro) !important;
+    }
+
+    /* ---------- Cartas amarillas (Biblioteca e Información) ---------- */
+    [class*="st-key-carta_"] {
+        background: var(--amarillo);
+        border: 2px solid var(--amarillo-borde);
+        border-radius: 18px;
+        padding: 18px 20px;
+        margin: 12px 0;
+        box-shadow: 0 3px 0 rgba(56,39,31,.12);
+    }
+    [class*="st-key-carta_"] h1,
+    [class*="st-key-carta_"] h2,
+    [class*="st-key-carta_"] h3,
+    [class*="st-key-carta_"] p,
+    [class*="st-key-carta_"] li,
+    [class*="st-key-carta_"] span {
+        color: var(--cafe) !important;
+    }
+    [class*="st-key-carta_"] [data-testid="stLinkButton"] a {
+        background: var(--papel);
+        border: 2px solid var(--amarillo-borde);
+        border-radius: 12px;
+    }
+    [class*="st-key-carta_"] [data-testid="stLinkButton"] a:hover {
+        background: #FFFFFF;
+        border-color: var(--terracota);
+    }
+    [class*="st-key-carta_"] [data-testid="stLinkButton"] a p {
+        color: var(--cafe) !important;
+        font-weight: 700;
+    }
+
     .map-hint {
         background: #38271F;
         color: #FFF9ED;
@@ -304,6 +391,21 @@ st.markdown(
     .right-card h4 { margin: 14px 0 4px 0; font-size: 1rem; }
     .right-card p { margin: 0; line-height: 1.6; }
     .right-card ul { margin-top: 6px; margin-bottom: 0; }
+    @media (max-width: 800px) {
+        [data-testid="stSidebar"] {
+            width: min(86vw, 310px) !important;
+            min-width: min(86vw, 310px) !important;
+            max-width: min(86vw, 310px) !important;
+            height: 100dvh !important;
+        }
+        [data-testid="stMainBlockContainer"] {
+            padding-top: 3.5rem;
+        }
+        [data-testid="stIFrame"] iframe,
+        iframe {
+            max-width: 100% !important;
+        }
+    }
     .module-card {
         background: var(--papel);
         border: 1px solid var(--borde);
@@ -355,43 +457,6 @@ st.markdown(
         padding: 16px;
         margin: 14px 0;
     }
-
-    /* Tarjetas de información del proyecto */
-    .info-card {
-        background: #E9DDC5;
-        border: 2px solid #C9B99B;
-        border-radius: 18px;
-        padding: 20px;
-        margin: 14px 0;
-        color: #38271F;
-    }
-    .info-card h3 {
-        color: #65301F;
-        margin-top: 0;
-    }
-    .info-card p,
-    .info-card li {
-        color: #38271F;
-        line-height: 1.7;
-    }
-
-    /* Tarjetas de documentos de la biblioteca */
-    .library-card {
-        background: #E9DDC5;
-        border: 2px solid #C9B99B;
-        border-radius: 18px;
-        padding: 18px 20px;
-        margin: 12px 0;
-        color: #38271F;
-    }
-    .library-card strong {
-        color: #65301F;
-    }
-    .library-card p {
-        margin: 6px 0 0 0;
-        color: #38271F;
-    }
-
     a { color: #71351F !important; }
     a:focus, button:focus, input:focus {
         outline: 3px solid #1F5D78 !important;
@@ -401,22 +466,6 @@ st.markdown(
         min-height: 44px;
     }
     [data-testid="stCaptionContainer"] p { color: #514337; }
-
-    @media (max-width: 800px) {
-        [data-testid="stSidebar"] {
-            width: min(86vw, 310px) !important;
-            min-width: min(86vw, 310px) !important;
-            max-width: min(86vw, 310px) !important;
-            height: 100dvh !important;
-        }
-        [data-testid="stMainBlockContainer"] {
-            padding-top: 3.5rem;
-        }
-        [data-testid="stIFrame"] iframe,
-        iframe {
-            max-width: 100% !important;
-        }
-    }
     @media (max-width: 640px) {
         [data-testid="stMainBlockContainer"] {
             padding-left: 1rem;
@@ -592,7 +641,7 @@ elif pagina == "Mapa del museo":
     columnas = st.columns(2)
     for indice, (titulo, descripcion, destino) in enumerate(salas):
         with columnas[indice % 2]:
-            st.markdown('<div class="map-card-button">', unsafe_allow_html=True)
+            # La clave "mapa_N" permite estilizar cada carta en amarillo con CSS.
             st.button(
                 f"{titulo}\n\n{descripcion}\n\nToca para entrar  →",
                 key=f"mapa_{indice}",
@@ -600,7 +649,6 @@ elif pagina == "Mapa del museo":
                 on_click=ir_a_sala,
                 args=(destino,),
             )
-            st.markdown('</div>', unsafe_allow_html=True)
     st.markdown(
         '<div class="map-hint">🧭 Puedes cambiar de sala en cualquier momento desde el menú lateral. '
         'También puedes regresar a este mapa para elegir otro espacio.</div>',
@@ -691,7 +739,7 @@ elif pagina == "Sala de derechos":
               <h4>Ejemplos en la vida diaria</h4>
               <p>{html.escape(item['ejemplos'])}</p>
               <h4>¿Qué podría ser una barrera?</h4>
-              <p>{html.escape(item['barrera'])}</p>
+              <p>{html.escape(item['barrera'].lstrip())}</p>
               <h4>¿Cómo orientarte?</h4>
               <p>{html.escape(item['pasos'])}</p>
             </article>
@@ -776,31 +824,19 @@ elif pagina == "Sala de reflexión":
 # ---------------------------------------------------------------------
 
 elif pagina == "Biblioteca":
-    encabezado(
-        "Archivo documental",
-        "Biblioteca",
-        "Los siete PDF disponibles en el repositorio del proyecto.",
-    )
-
+    encabezado("Archivo documental", "Biblioteca", "Los siete PDF disponibles en el repositorio del proyecto.")
     for video in VIDEOS:
-        st.markdown(
-            f"""
-            <div class="library-card">
-                <strong>📚 {html.escape(video['tema_pdf'])}</strong>
-                <p>Documento: {html.escape(video['pdf'])}</p>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-        st.link_button(
-            f"📄 Abrir {video['pdf']}",
-            REPO_RAW + video["pdf"],
-            use_container_width=True,
-        )
-
+        # Cada documento va en una carta amarilla (clave "carta_...").
+        with st.container(key=f"carta_biblioteca_{video['numero']}"):
+            st.markdown(f"**{video['tema_pdf']}**")
+            st.link_button(
+                f"📄 Abrir {video['pdf']}",
+                REPO_RAW + video["pdf"],
+                use_container_width=True,
+            )
     st.caption(
-        "Los documentos se alojan en GitHub. La disponibilidad depende "
-        "del acceso a internet y del servicio externo."
+        "Los documentos se alojan en GitHub. La disponibilidad depende del acceso "
+        "a internet y del servicio externo."
     )
 
 # ---------------------------------------------------------------------
@@ -810,56 +846,46 @@ elif pagina == "Biblioteca":
 elif pagina == "Información del proyecto":
     encabezado("Transparencia", "Información del proyecto")
 
-    st.markdown(
-        """
-        <div class="info-card">
-            <h3>🏛️ Propósito</h3>
-            <p>
-            Recurso educativo sobre derechos de las personas de género
-            no conforme en Puerto Rico. Su contenido busca facilitar
-            el aprendizaje y la reflexión.
-            </p>
-        </div>
+    with st.container(key="carta_info_proposito"):
+        st.subheader("Propósito")
+        st.write(
+            "Recurso educativo sobre derechos de las personas de género no conforme "
+            "en Puerto Rico. Su contenido busca facilitar el aprendizaje y la reflexión."
+        )
 
-        <div class="info-card">
-            <h3>🔒 Privacidad</h3>
-            <ul>
-                <li>No se solicita nombre, correo, cuenta ni ubicación.</li>
-                <li>No hay formularios para publicar ni enviar respuestas.</li>
-                <li>No se guardan perfiles, comentarios ni progreso.</li>
-                <li>No se incorpora analítica de comportamiento.</li>
-                <li>Los videos se cargan desde YouTube y los PDF desde GitHub.
-                Esos servicios externos pueden procesar información técnica
-                de conexión.</li>
-                <li>El modo de privacidad mejorada de YouTube reduce ciertos
-                usos de datos, pero no garantiza que no exista procesamiento
-                por terceros.</li>
-            </ul>
-        </div>
+    with st.container(key="carta_info_privacidad"):
+        st.subheader("Privacidad")
+        st.markdown(
+            """
+            - No se solicita nombre, correo, cuenta ni ubicación.
+            - No hay formularios para publicar ni enviar respuestas.
+            - No se guardan perfiles, comentarios, progreso ni historial dentro de la app.
+            - La aplicación no incorpora analítica de comportamiento.
+            - Los videos se cargan desde YouTube y los PDF desde GitHub. Esos servicios
+              externos pueden procesar información técnica de conexión. El modo de
+              privacidad mejorada de YouTube reduce ciertos usos de datos, pero no
+              garantiza que no exista procesamiento por terceros.
+            """
+        )
 
-        <div class="info-card">
-            <h3>♿ Accesibilidad</h3>
-            <ul>
-                <li>Diseño adaptable a pantallas pequeñas y grandes.</li>
-                <li>Texto legible y contraste alto.</li>
-                <li>Navegación mediante el menú lateral.</li>
-                <li>Subtítulos sujetos a la disponibilidad de YouTube.</li>
-                <li>Los PDF pueden tener barreras de accesibilidad si sus
-                documentos originales no están etiquetados o no incluyen
-                texto seleccionable.</li>
-            </ul>
-        </div>
+    with st.container(key="carta_info_accesibilidad"):
+        st.subheader("Accesibilidad")
+        st.markdown(
+            """
+            - Diseño adaptable a pantallas pequeñas y grandes.
+            - Texto de tamaño legible y contraste alto.
+            - Navegación por el menú lateral.
+            - Los videos dependen de las funciones de subtítulos disponibles en YouTube.
+            - Los PDF pueden tener barreras de accesibilidad si sus documentos originales
+              no están etiquetados o no incluyen texto seleccionable.
+            """
+        )
 
-        <div class="info-card">
-            <h3>📖 Alcance educativo</h3>
-            <p>
-            Este recurso es educativo y no constituye asesoría legal.
-            Verifica las leyes, reglamentos y decisiones judiciales
-            en sus fuentes oficiales.
-            </p>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+    with st.container(key="carta_info_alcance"):
+        st.subheader("Alcance")
+        st.markdown(
+            "⚠️ **Este recurso es educativo y no constituye asesoría legal.** "
+            "Verifica las leyes, reglamentos y decisiones judiciales en sus fuentes oficiales."
+        )
 
     st.caption("Proyecto educativo · Puerto Rico")
