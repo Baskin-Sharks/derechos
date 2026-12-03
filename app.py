@@ -158,11 +158,48 @@ st.markdown(
         color: var(--cafe);
     }
     [data-testid="stHeader"] { background: transparent; }
+    /* Menú lateral fijo a la derecha, con alto contraste y mayor presencia. */
     [data-testid="stSidebar"] {
-        background: #E9DDC5;
-        border-right: 1px solid var(--borde);
+        position: fixed !important;
+        top: 0 !important;
+        right: 0 !important;
+        left: auto !important;
+        height: 100vh !important;
+        width: 310px !important;
+        min-width: 310px !important;
+        max-width: 310px !important;
+        z-index: 999999 !important;
+        overflow-y: auto !important;
+        background: #65301F !important;
+        border-left: 4px solid #D6B77A !important;
+        border-right: 0 !important;
+        padding: 22px 16px !important;
+        box-shadow: -8px 0 24px rgba(56,39,31,.18);
     }
-    [data-testid="stSidebar"] * { color: var(--cafe); }
+    [data-testid="stSidebar"] * { color: #FFF9ED !important; }
+    [data-testid="stSidebar"] h2 { font-size: 1.35rem; }
+    [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
+        color: #F5EEDC !important;
+    }
+    [data-testid="stSidebar"] div[role="radiogroup"] label {
+        display: block;
+        padding: 11px 12px;
+        margin: 7px 0;
+        border: 1px solid #D6B77A;
+        border-radius: 11px;
+        background: #87452F;
+        min-height: 44px;
+    }
+    [data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) {
+        background: #F1D9A7 !important;
+        border: 2px solid #FFF9ED !important;
+    }
+    [data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) * {
+        color: #38271F !important;
+        font-weight: 800 !important;
+    }
+    /* Reserva espacio para que el menú no cubra el contenido en computadora. */
+    [data-testid="stAppViewContainer"] { margin-right: 310px; }
     [data-testid="stMainBlockContainer"] {
         max-width: 1100px;
         padding-top: 2rem;
@@ -198,6 +235,64 @@ st.markdown(
         margin-bottom: 12px;
     }
     .museum-card h3 { margin-top: 0; }
+    .map-card-button div[data-testid="stButton"] button {
+        width: 100%;
+        min-height: 142px;
+        height: 100%;
+        white-space: pre-wrap;
+        text-align: left;
+        display: block;
+        padding: 18px 20px;
+        border-radius: 18px;
+        border: 2px solid var(--borde);
+        background: var(--papel);
+        color: var(--cafe);
+        font-size: 1rem;
+        font-weight: 650;
+        box-shadow: 0 3px 0 rgba(56,39,31,.08);
+    }
+    .map-card-button div[data-testid="stButton"] button:hover {
+        border-color: var(--terracota);
+        background: #F1E2C6;
+        color: var(--terracota-oscuro);
+    }
+    .map-hint {
+        background: #38271F;
+        color: #FFF9ED;
+        border: 2px solid #D6B77A;
+        border-radius: 14px;
+        padding: 15px 18px;
+        margin-top: 18px;
+        font-weight: 700;
+    }
+    .map-hint * { color: #FFF9ED !important; }
+    .right-card {
+        background: var(--papel);
+        border: 1px solid var(--borde);
+        border-left: 7px solid var(--terracota);
+        border-radius: 16px;
+        padding: 20px 22px;
+        margin: 16px 0;
+        box-shadow: 0 3px 10px rgba(56,39,31,.06);
+    }
+    .right-card h3 { margin: 0 0 12px 0; color: var(--terracota-oscuro); }
+    .right-card h4 { margin: 14px 0 4px 0; font-size: 1rem; }
+    .right-card p { margin: 0; line-height: 1.6; }
+    .right-card ul { margin-top: 6px; margin-bottom: 0; }
+    @media (max-width: 800px) {
+        [data-testid="stSidebar"] {
+            position: relative !important;
+            width: auto !important;
+            min-width: 0 !important;
+            max-width: none !important;
+            height: auto !important;
+            max-height: none !important;
+            box-shadow: none;
+            border-left: 0 !important;
+            border-bottom: 4px solid #D6B77A !important;
+        }
+        [data-testid="stAppViewContainer"] { margin-right: 0 !important; }
+    }
     .module-card {
         background: var(--papel);
         border: 1px solid var(--borde);
@@ -366,13 +461,23 @@ PAGINAS = [
     "Información del proyecto",
 ]
 
+def ir_a_sala(destino: str) -> None:
+    st.session_state["pagina"] = destino
+
+
 with st.sidebar:
     st.markdown("## 🏛️ Conoce tus Derechos")
-    st.caption("Museo educativo digital")
-    pagina = st.radio("Explora las salas", PAGINAS, label_visibility="collapsed")
+    st.caption("MUSEO EDUCATIVO DIGITAL")
+    st.markdown("### Menú de salas")
+    pagina = st.radio(
+        "Explora las salas",
+        PAGINAS,
+        key="pagina",
+        label_visibility="collapsed",
+    )
     st.divider()
-    st.caption("Un recorrido educativo. Puedes visitar las salas en cualquier orden.")
-    st.caption("No se solicitan datos personales ni se guardan respuestas.")
+    st.caption("Selecciona una sala para visitarla. Puedes cambiar de sección cuando quieras.")
+    st.caption("🔒 No se solicitan datos personales ni se guardan respuestas.")
 
 # ---------------------------------------------------------------------
 # VESTÍBULO
@@ -412,18 +517,32 @@ if pagina == "Vestíbulo":
 # ---------------------------------------------------------------------
 
 elif pagina == "Mapa del museo":
-    encabezado("Orientación", "Mapa del museo", "Escoge una sala según el tema que quieras explorar.")
+    encabezado("Orientación", "Mapa del museo", "Toca o haz clic en una carta para entrar directamente a esa sala.")
     salas = [
-        ("01 · Vestíbulo", "Conoce el propósito del proyecto y cómo recorrerlo."),
-        ("02 · Sala de derechos", "Consulta información introductoria sobre derechos y protecciones."),
-        ("03 · Galería audiovisual", "Siete videos con sus documentos de apoyo debajo."),
-        ("04 · Sala de reflexión", "Diálogo ficticio y preguntas para pensar, sin enviar respuestas."),
-        ("05 · Biblioteca", "Acceso directo a los siete documentos PDF."),
-        ("06 · Información", "Privacidad, alcance educativo y accesibilidad."),
+        ("🚪  Vestíbulo", "Conoce el propósito del proyecto y cómo recorrerlo.", "Vestíbulo"),
+        ("⚖️  Sala de derechos", "Explora cada tema en una carta con explicación y ejemplos.", "Sala de derechos"),
+        ("🎬  Galería audiovisual", "Mira los siete videos y consulta cada PDF debajo.", "Galería audiovisual"),
+        ("💭  Sala de reflexión", "Lee el diálogo de personajes ficticios y las preguntas guía.", "Sala de reflexión"),
+        ("📚  Biblioteca", "Accede directamente a los siete documentos PDF.", "Biblioteca"),
+        ("ℹ️  Información del proyecto", "Consulta privacidad, accesibilidad y alcance educativo.", "Información del proyecto"),
     ]
-    for titulo, descripcion in salas:
-        tarjeta(titulo, descripcion, "🏛️")
-    st.info("Puedes cambiar de sala en cualquier momento desde el menú lateral.")
+    columnas = st.columns(2)
+    for indice, (titulo, descripcion, destino) in enumerate(salas):
+        with columnas[indice % 2]:
+            st.markdown('<div class="map-card-button">', unsafe_allow_html=True)
+            st.button(
+                f"{titulo}\n\n{descripcion}\n\nToca para entrar  →",
+                key=f"mapa_{indice}",
+                use_container_width=True,
+                on_click=ir_a_sala,
+                args=(destino,),
+            )
+            st.markdown('</div>', unsafe_allow_html=True)
+    st.markdown(
+        '<div class="map-hint">🧭 Puedes cambiar de sala en cualquier momento desde el menú lateral. '
+        'También puedes regresar a este mapa para elegir otro espacio.</div>',
+        unsafe_allow_html=True,
+    )
 
 # ---------------------------------------------------------------------
 # DERECHOS
@@ -433,25 +552,93 @@ elif pagina == "Sala de derechos":
     encabezado(
         "Galería temática",
         "Derechos y protecciones",
-        "Una introducción educativa. Consulta siempre las fuentes oficiales y la información legal vigente.",
+        "Cada carta explica un tema, cómo puede manifestarse en la vida diaria y qué preguntas ayudan a reconocer posibles barreras.",
     )
     st.markdown(
         """
         <div class="notice">
-        <strong>Nota importante:</strong> esta sección no sustituye asesoría legal.
-        La aplicación no debe presentar como vigente una norma o interpretación
-        sin revisar su texto oficial, fecha y posibles decisiones judiciales posteriores.
+        <strong>Importante:</strong> estas cartas ofrecen orientación educativa general.
+        No afirman por sí solas el alcance de una ley específica ni sustituyen
+        asesoría legal. Para decisiones concretas, verifica la legislación y las
+        decisiones judiciales vigentes en fuentes oficiales.
         </div>
         """,
         unsafe_allow_html=True,
     )
-    st.subheader("Temas para explorar")
-    tarjeta("Dignidad e igualdad", "La dignidad humana y el trato respetuoso son principios centrales al hablar de derechos.")
-    tarjeta("Acceso a la justicia", "La posibilidad de buscar orientación, presentar situaciones y acceder a procesos justos.")
-    tarjeta("Educación e información", "El acceso a información clara y a entornos educativos respetuosos.")
-    tarjeta("Trabajo", "La protección frente al discrimen y el trato digno en el entorno laboral.")
-    tarjeta("Identidad y expresión", "La importancia de respetar cómo cada persona nombra y expresa su identidad.")
-    st.caption("Añade aquí únicamente afirmaciones legales que hayan sido verificadas con fuentes primarias.")
+
+    derechos = [
+        {
+            "titulo": "Dignidad y trato respetuoso",
+            "que": "La dignidad reconoce que toda persona merece respeto y consideración. En el contexto de género, implica no humillar, ridiculizar ni deshumanizar a alguien por su identidad o expresión.",
+            "ejemplos": "Usar el nombre y los pronombres que la persona comunica; evitar comentarios invasivos sobre su cuerpo; no exigir que explique o justifique su identidad para recibir un trato respetuoso.",
+            "barrera": " burlas, lenguaje degradante, exposición no consentida de información personal o trato que convierte la identidad de alguien en motivo de vergüenza.",
+            "pasos": "Describe lo ocurrido con palabras concretas, identifica qué trato respetuoso solicitaste y considera buscar apoyo de una persona u organización de confianza."
+        },
+        {
+            "titulo": "Igualdad y protección frente al discrimen",
+            "que": "La igualdad parte de que las personas deben poder participar y acceder a servicios sin recibir un trato perjudicial por características personales. La evaluación legal de un caso depende del contexto y de las normas aplicables.",
+            "ejemplos": "Que una persona pueda solicitar un servicio, participar en una actividad o ser considerada para una oportunidad sin que se le excluya mediante estereotipos sobre su género.",
+            "barrera": "Reglas aplicadas de manera desigual, exclusiones sin explicación clara, comentarios estereotipados o requisitos que se usan para señalar a una persona.",
+            "pasos": "Anota la fecha, el lugar, la decisión comunicada y las razones ofrecidas. Guarda documentos pertinentes de forma segura y busca orientación sobre las protecciones aplicables."
+        },
+        {
+            "titulo": "Acceso a la justicia",
+            "que": "Se refiere a la posibilidad de conocer las opciones disponibles, recibir orientación, presentar una queja o reclamación cuando corresponda y ser escuchade mediante procedimientos justos.",
+            "ejemplos": "Poder pedir información sobre un procedimiento, entender los pasos y plazos, conocer qué documentos se necesitan y solicitar acomodos de comunicación cuando estén disponibles.",
+            "barrera": "Información confusa, formularios inaccesibles, miedo a recibir un trato irrespetuoso, falta de orientación o dificultad para identificar la entidad adecuada.",
+            "pasos": "Pide que expliquen el procedimiento y los plazos por escrito. Busca asistencia legal o comunitaria cualificada si no sabes qué vía corresponde."
+        },
+        {
+            "titulo": "Educación",
+            "que": "La educación es un espacio de aprendizaje y participación. Un entorno educativo respetuoso procura que el estudiantado pueda aprender sin hostigamiento, humillación ni exclusión.",
+            "ejemplos": "Acceso a materiales, actividades y servicios educativos; reglas claras contra el acoso; trato respetuoso en la comunicación cotidiana.",
+            "barrera": "Hostigamiento, exclusión de actividades, divulgación innecesaria de información personal o falta de respuesta ante situaciones que afectan el aprendizaje.",
+            "pasos": "Identifica la política institucional aplicable, registra incidentes relevantes y pregunta cuál es el proceso confidencial para solicitar apoyo o presentar una preocupación."
+        },
+        {
+            "titulo": "Información",
+            "que": "Contar con información clara permite conocer opciones, entender procedimientos y tomar decisiones informadas. La información debe presentarse en lenguaje comprensible y en formatos accesibles siempre que sea posible.",
+            "ejemplos": "Explicaciones sencillas de requisitos, acceso a documentos pertinentes y orientación sobre dónde verificar una norma o una política.",
+            "barrera": "Información desactualizada, lenguaje excesivamente técnico, documentos inaccesibles o ausencia de instrucciones sobre los próximos pasos.",
+            "pasos": "Comprueba la fecha y la fuente del documento. Da prioridad a textos oficiales y solicita una explicación o formato accesible si lo necesitas."
+        },
+        {
+            "titulo": "Opinión y participación política",
+            "que": "La participación cívica incluye expresar ideas, dialogar sobre asuntos públicos y participar en procesos comunitarios y políticos. El alcance de las protecciones concretas depende del contexto y de la normativa aplicable.",
+            "ejemplos": "Compartir una opinión, participar en una reunión comunitaria, debatir políticas públicas o apoyar iniciativas sin ser objeto de intimidación por expresar una postura.",
+            "barrera": "Amenazas, hostigamiento, censura informal o presión para ocultar una opinión mediante intimidación.",
+            "pasos": "Distingue entre desacuerdo y amenaza. Conserva evidencia de incidentes preocupantes y busca orientación si tu seguridad o participación está en riesgo."
+        },
+        {
+            "titulo": "Trabajo",
+            "que": "El trabajo es un ámbito importante para la autonomía y la participación social. Un entorno laboral respetuoso requiere procesos claros y un trato profesional, sin humillación ni hostigamiento.",
+            "ejemplos": "Procesos de contratación transparentes, comunicación respetuosa, criterios de evaluación relacionados con el trabajo y mecanismos para atender preocupaciones.",
+            "barrera": "Comentarios degradantes, trato desigual, hostigamiento, divulgación innecesaria de información personal o decisiones laborales sin explicación.",
+            "pasos": "Conserva comunicaciones y documentos relevantes, revisa las políticas internas y busca orientación sobre las leyes y los procedimientos aplicables a tu situación."
+        },
+    ]
+
+    for item in derechos:
+        st.markdown(
+            f"""
+            <article class="right-card">
+              <h3>⚖️ {html.escape(item['titulo'])}</h3>
+              <h4>¿Qué significa?</h4>
+              <p>{html.escape(item['que'])}</p>
+              <h4>Ejemplos en la vida diaria</h4>
+              <p>{html.escape(item['ejemplos'])}</p>
+              <h4>¿Qué podría ser una barrera?</h4>
+              <p>{html.escape(item['barrera'].lstrip())}</p>
+              <h4>¿Cómo orientarte?</h4>
+              <p>{html.escape(item['pasos'])}</p>
+            </article>
+            """,
+            unsafe_allow_html=True,
+        )
+    st.caption(
+        "Las explicaciones son educativas y generales; no constituyen una determinación "
+        "legal sobre un caso particular. Verifica siempre la fuente y vigencia de cualquier norma."
+    )
 
 # ---------------------------------------------------------------------
 # GALERÍA AUDIOVISUAL
