@@ -162,208 +162,80 @@ st.markdown(
     }
     [data-testid="stHeader"] { background: transparent; }
 
-    /* ---------- Menú lateral: panel desplegable a la derecha ---------- */
-    /* Variables de tamaño: computadora por defecto, celular más abajo. */
+    /* ---------- Menú propio: botón ☰ + panel a la derecha ---------- */
     :root {
         --menu-ancho: 320px;
         --boton-menu: 48px;
         --menu-margen: 12px;
     }
-
-    /* Estado ABIERTO (computadora y celular): panel fijo a la derecha. */
-    [data-testid="stSidebar"] {
-        position: fixed !important;
-        top: 0 !important;
-        right: 0 !important;
-        left: auto !important;
-        bottom: auto !important;
-        margin: 0 !important;
-        height: 100vh !important;
-        height: 100dvh !important;
-        width: min(var(--menu-ancho), 88vw) !important;
-        min-width: min(var(--menu-ancho), 88vw) !important;
-        max-width: min(var(--menu-ancho), 88vw) !important;
-        z-index: 999999 !important;
-        overflow-y: auto !important;
-        overflow-x: hidden !important;
-        background: #65301F !important;
-        border-left: 4px solid #D6B77A !important;
-        border-right: 0 !important;
-        padding: 0 !important;
-        box-shadow: -8px 0 24px rgba(56,39,31,.25);
-        transition: transform .25s ease, visibility .25s ease;
-    }
-    [data-testid="stSidebar"][aria-expanded="true"] {
-        display: block !important;
-        transform: translateX(0) !important;
-        visibility: visible !important;
-        opacity: 1 !important;
-        pointer-events: auto !important;
-    }
-    /* Estado CERRADO: sale completamente por la derecha, sin asomarse. */
-    [data-testid="stSidebar"][aria-expanded="false"],
-    [data-testid="stSidebar"]:not([aria-expanded="true"]) {
-        display: none !important;
-        visibility: hidden !important;
-        transform: translateX(110%) !important;
-        right: -120% !important;
-        width: 0 !important;
-        min-width: 0 !important;
-        max-width: 0 !important;
-        border: 0 !important;
-        box-shadow: none !important;
-        pointer-events: none !important;
-        opacity: 0 !important;
-    }
-    [data-testid="stSidebar"][aria-expanded="false"] *,
-    [data-testid="stSidebar"]:not([aria-expanded="true"]) * {
-        visibility: hidden !important;
-    }
-    [data-testid="stSidebarContent"] {
-        height: 100% !important;
-        padding: 0 var(--menu-margen) 24px 16px !important;
-    }
-    [data-testid="stSidebarUserContent"] {
-        padding-top: .5rem !important;
-    }
-    /* El ancho es fijo: se oculta el tirador de redimensionar. */
-    [data-testid="stSidebarResizeHandle"],
-    [data-testid="stSidebarResizer"] {
-        display: none !important;
-    }
-
-    /* Con el menú ABIERTO el botón ☰ sigue visible, en el mismo lugar (arriba a la derecha). */
-    [data-testid="stSidebarHeader"] {
-        display: flex !important;
-        justify-content: flex-end !important;
-        align-items: center !important;
-        padding: calc(var(--menu-margen) + env(safe-area-inset-top, 0px)) 0 4px 0 !important;
-        min-height: calc(var(--boton-menu) + var(--menu-margen)) !important;
-    }
-    [data-testid="stSidebarHeader"] > a,
-    [data-testid="stSidebarHeader"] [data-testid="stLogoLink"] {
-        display: none !important;
-    }
-    [data-testid="stSidebarCollapseButton"] {
-        margin-left: auto !important;
-    }
-    [data-testid="stSidebarCollapseButton"] button {
-        position: relative !important;
-        width: var(--boton-menu) !important;
-        height: var(--boton-menu) !important;
-        min-height: var(--boton-menu) !important;
-        border: 2px solid #D6B77A !important;
-        border-radius: 10px !important;
-        background: #87452F !important;
-        overflow: hidden;
-    }
-    [data-testid="stSidebarCollapseButton"] button * {
-        font-size: 0 !important;
-        color: transparent !important;
-        fill: transparent !important;
-    }
-    [data-testid="stSidebarCollapseButton"] button svg {
-        display: none !important;
-    }
-    [data-testid="stSidebarCollapseButton"] button::after {
-        content: "☰";
-        position: absolute;
-        inset: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: #FFF9ED;
-        font-size: 1.6rem;
-        line-height: 1;
-        pointer-events: none;
-    }
-
-    /* Botón hamburguesa (☰) con el menú CERRADO: arriba a la derecha. */
+    /* Se desactiva por completo la barra lateral nativa de Streamlit. */
+    [data-testid="stSidebar"],
     [data-testid="stSidebarCollapsedControl"],
     [data-testid="collapsedControl"],
     [data-testid="stExpandSidebarButton"] {
-        position: fixed !important;
-        top: calc(var(--menu-margen) + env(safe-area-inset-top, 0px)) !important;
-        right: calc(var(--menu-margen) + env(safe-area-inset-right, 0px)) !important;
-        left: auto !important;
-        bottom: auto !important;
-        z-index: 1000000 !important;
-        display: flex !important;
-        visibility: visible !important;
-        opacity: 1 !important;
-        transform: none !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        background: #65301F !important;
-        border: 2px solid #D6B77A !important;
-        border-radius: 10px !important;
-        box-shadow: 0 2px 8px rgba(0,0,0,.25);
-        width: var(--boton-menu) !important;
-        height: var(--boton-menu) !important;
-        min-height: var(--boton-menu) !important;
-        align-items: center;
-        justify-content: center;
-        overflow: hidden;
-    }
-    [data-testid="stSidebarCollapsedControl"] *,
-    [data-testid="collapsedControl"] *,
-    [data-testid="stExpandSidebarButton"] * {
-        color: transparent !important;
-        fill: transparent !important;
-        font-size: 0 !important;
-    }
-    [data-testid="stSidebarCollapsedControl"] svg,
-    [data-testid="collapsedControl"] svg,
-    [data-testid="stExpandSidebarButton"] svg {
         display: none !important;
-    }
-    [data-testid="stSidebarCollapsedControl"]::after,
-    [data-testid="collapsedControl"]::after,
-    [data-testid="stExpandSidebarButton"]::after {
-        content: "☰";
-        position: absolute;
-        inset: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: #FFF9ED;
-        font-size: 1.6rem;
-        line-height: 1;
-        pointer-events: none;
     }
     /* La barra de herramientas de Streamlit se corre para no quedar bajo el botón. */
     [data-testid="stToolbar"] {
         margin-right: calc(var(--boton-menu) + var(--menu-margen)) !important;
     }
 
-    /* Celular: panel casi a todo el ancho, botones táctiles de 44 px. */
-    @media (max-width: 800px) {
-        :root {
-            --menu-ancho: 300px;
-            --boton-menu: 44px;
-            --menu-margen: 10px;
-        }
-        [data-testid="stSidebar"] {
-            width: min(var(--menu-ancho), 86vw) !important;
-            min-width: min(var(--menu-ancho), 86vw) !important;
-            max-width: min(var(--menu-ancho), 86vw) !important;
-        }
+    /* Botón ☰: siempre visible, arriba a la derecha (menú abierto o cerrado). */
+    .st-key-menu_toggle {
+        position: fixed !important;
+        top: calc(var(--menu-margen) + env(safe-area-inset-top, 0px)) !important;
+        right: calc(var(--menu-margen) + env(safe-area-inset-right, 0px)) !important;
+        left: auto !important;
+        width: auto !important;
+        margin: 0 !important;
+        z-index: 1000001 !important;
     }
-    /* Pantallas muy pequeñas. */
-    @media (max-width: 380px) {
-        [data-testid="stSidebar"] {
-            width: 90vw !important;
-            min-width: 90vw !important;
-            max-width: 90vw !important;
-        }
+    .st-key-menu_toggle button {
+        width: var(--boton-menu) !important;
+        height: var(--boton-menu) !important;
+        min-height: var(--boton-menu) !important;
+        padding: 0 !important;
+        background: #65301F !important;
+        border: 2px solid #D6B77A !important;
+        border-radius: 10px !important;
+        box-shadow: 0 2px 8px rgba(0,0,0,.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .st-key-menu_toggle button:hover { background: #87452F !important; }
+    .st-key-menu_toggle button p {
+        color: #FFF9ED !important;
+        font-size: 1.6rem !important;
+        line-height: 1 !important;
+        margin: 0 !important;
     }
 
-    [data-testid="stSidebar"] * { color: #FFF9ED !important; }
-    [data-testid="stSidebar"] h2 { font-size: 1.35rem; }
-    [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
-        color: #F5EEDC !important;
+    /* Panel del menú: solo existe en pantalla cuando el menú está abierto. */
+    .st-key-menu_panel {
+        position: fixed !important;
+        top: 0 !important;
+        right: 0 !important;
+        left: auto !important;
+        bottom: auto !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+        width: min(var(--menu-ancho), 88vw) !important;
+        max-width: min(var(--menu-ancho), 88vw) !important;
+        box-sizing: border-box !important;
+        margin: 0 !important;
+        padding: calc(var(--boton-menu) + var(--menu-margen) + 18px + env(safe-area-inset-top, 0px)) 16px 28px 16px !important;
+        z-index: 1000000 !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        background: #65301F !important;
+        border-left: 4px solid #D6B77A !important;
+        box-shadow: -8px 0 24px rgba(56,39,31,.3);
     }
-    [data-testid="stSidebar"] div[role="radiogroup"] label {
+    .st-key-menu_panel, .st-key-menu_panel * { color: #FFF9ED !important; }
+    .st-key-menu_panel h2 { font-size: 1.35rem; margin-top: 0; }
+    .st-key-menu_panel [data-testid="stCaptionContainer"] p { color: #F5EEDC !important; }
+    .st-key-menu_panel div[role="radiogroup"] label {
         display: block;
         padding: 11px 12px;
         margin: 7px 0;
@@ -371,14 +243,28 @@ st.markdown(
         border-radius: 11px;
         background: #87452F;
         min-height: 44px;
+        width: 100%;
     }
-    [data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) {
+    .st-key-menu_panel div[role="radiogroup"] label:has(input:checked) {
         background: #F1D9A7 !important;
         border: 2px solid #FFF9ED !important;
     }
-    [data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) * {
+    .st-key-menu_panel div[role="radiogroup"] label:has(input:checked) * {
         color: #38271F !important;
         font-weight: 800 !important;
+    }
+
+    /* Celular */
+    @media (max-width: 800px) {
+        :root {
+            --menu-ancho: 300px;
+            --boton-menu: 44px;
+            --menu-margen: 10px;
+        }
+        .st-key-menu_panel { width: min(var(--menu-ancho), 86vw) !important; }
+    }
+    @media (max-width: 380px) {
+        .st-key-menu_panel { width: 90vw !important; max-width: 90vw !important; }
     }
 
     [data-testid="stMainBlockContainer"] {
@@ -678,23 +564,48 @@ PAGINAS = [
 ]
 
 
+if "sala" not in st.session_state:
+    st.session_state["sala"] = PAGINAS[0]
+if "menu_abierto" not in st.session_state:
+    st.session_state["menu_abierto"] = False
+
+
 def ir_a_sala(destino: str) -> None:
-    st.session_state["pagina"] = destino
+    st.session_state["sala"] = destino
+    st.session_state["menu_abierto"] = False
 
 
-with st.sidebar:
-    st.markdown("## 🏛️ Conoce tus Derechos")
-    st.caption("MUSEO EDUCATIVO DIGITAL")
-    st.markdown("### Menú de salas")
-    pagina = st.radio(
-        "Explora las salas",
-        PAGINAS,
-        key="pagina",
-        label_visibility="collapsed",
-    )
-    st.divider()
-    st.caption("Selecciona una sala para visitarla. Puedes cambiar de sección cuando quieras.")
-    st.caption("🔒 No se solicitan datos personales ni se guardan respuestas.")
+def alternar_menu() -> None:
+    st.session_state["menu_abierto"] = not st.session_state["menu_abierto"]
+
+
+def elegir_sala() -> None:
+    st.session_state["sala"] = st.session_state["radio_sala"]
+    st.session_state["menu_abierto"] = False
+
+
+# Botón ☰ siempre visible (clase CSS: st-key-menu_toggle).
+st.button("☰", key="menu_toggle", on_click=alternar_menu, help="Abrir o cerrar el menú")
+
+# Panel del menú: solo se dibuja cuando está abierto.
+if st.session_state["menu_abierto"]:
+    st.session_state["radio_sala"] = st.session_state["sala"]
+    with st.container(key="menu_panel"):
+        st.markdown("## 🏛️ Conoce tus Derechos")
+        st.caption("MUSEO EDUCATIVO DIGITAL")
+        st.markdown("### Menú de salas")
+        st.radio(
+            "Explora las salas",
+            PAGINAS,
+            key="radio_sala",
+            on_change=elegir_sala,
+            label_visibility="collapsed",
+        )
+        st.divider()
+        st.caption("Selecciona una sala para visitarla. Puedes cambiar de sección cuando quieras.")
+        st.caption("🔒 No se solicitan datos personales ni se guardan respuestas.")
+
+pagina = st.session_state["sala"]
 
 # ---------------------------------------------------------------------
 # VESTÍBULO
