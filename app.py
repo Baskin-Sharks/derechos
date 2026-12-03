@@ -32,49 +32,49 @@ VIDEOS = [
     {
         "numero": 1,
         "youtube_id": "rMizWVmnEZA",
-        "titulo": "Video 1",
+        "titulo": "Derecho a tener derechos",
         "pdf": "Acceso-Justicia-FINAL.pdf",
         "tema_pdf": "Acceso a la justicia",
     },
     {
         "numero": 2,
         "youtube_id": "fMN7G4piQV0",
-        "titulo": "Video 2",
+        "titulo": "Derecho a la educación",
         "pdf": "Derecho-FINAL.pdf",
         "tema_pdf": "Derechos",
     },
     {
         "numero": 3,
         "youtube_id": "1ZD-S44Y36E",
-        "titulo": "Video 3",
+        "titulo": "Derecho al acceso a la información",
         "pdf": "Dignidad-FINAL.pdf",
         "tema_pdf": "Dignidad",
     },
     {
         "numero": 4,
         "youtube_id": "KL3BpPgW2FY",
-        "titulo": "Video 4",
+        "titulo": "Derecho a la participación política",
         "pdf": "Educacion-FINAL.pdf",
         "tema_pdf": "Educación",
     },
     {
         "numero": 5,
         "youtube_id": "YurWptHGE5M",
-        "titulo": "Video 5",
+        "titulo": "Derecho al acceso a la justicia",
         "pdf": "Informacion-FINAL.pdf",
         "tema_pdf": "Información",
     },
     {
         "numero": 6,
         "youtube_id": "p4gJn6G36VM",
-        "titulo": "Video 6",
+        "titulo": "Derecho al trabajo",
         "pdf": "Opinion-Politica-FINAL.pdf",
         "tema_pdf": "Opinión política",
     },
     {
         "numero": 7,
         "youtube_id": "yTGCsf9OpmA",
-        "titulo": "Video 7",
+        "titulo": "Derecho a la dignidad",
         "pdf": "Trabajo-FINAL.pdf",
         "tema_pdf": "Trabajo",
     },
@@ -134,7 +134,7 @@ st.set_page_config(
     page_title="Conoce tus Derechos | Museo educativo",
     page_icon="🏛️",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="collapsed",
 )
 
 # ---------------------------------------------------------------------
@@ -158,16 +158,16 @@ st.markdown(
         color: var(--cafe);
     }
     [data-testid="stHeader"] { background: transparent; }
-    /* Menú lateral fijo a la derecha, con alto contraste y mayor presencia. */
+    /* Menú tipo panel desplegable: se abre/cierra con el control nativo de Streamlit. */
     [data-testid="stSidebar"] {
         position: fixed !important;
         top: 0 !important;
         right: 0 !important;
         left: auto !important;
-        height: 100vh !important;
-        width: 310px !important;
-        min-width: 310px !important;
-        max-width: 310px !important;
+        height: 100dvh !important;
+        width: min(310px, 86vw) !important;
+        min-width: min(310px, 86vw) !important;
+        max-width: min(310px, 86vw) !important;
         z-index: 999999 !important;
         overflow-y: auto !important;
         background: #65301F !important;
@@ -175,6 +175,21 @@ st.markdown(
         border-right: 0 !important;
         padding: 22px 16px !important;
         box-shadow: -8px 0 24px rgba(56,39,31,.18);
+    }
+    /* Botón hamburguesa a la derecha, visible sobre el contenido. */
+    [data-testid="stSidebarCollapsedControl"] {
+        position: fixed !important;
+        top: 12px !important;
+        right: 12px !important;
+        left: auto !important;
+        z-index: 1000000 !important;
+        background: #65301F !important;
+        border: 2px solid #D6B77A !important;
+        border-radius: 10px !important;
+        box-shadow: 0 2px 8px rgba(0,0,0,.18);
+    }
+    [data-testid="stSidebarCollapseButton"] {
+        margin-left: auto !important;
     }
     [data-testid="stSidebar"] * { color: #FFF9ED !important; }
     [data-testid="stSidebar"] h2 { font-size: 1.35rem; }
@@ -198,8 +213,6 @@ st.markdown(
         color: #38271F !important;
         font-weight: 800 !important;
     }
-    /* Reserva espacio para que el menú no cubra el contenido en computadora. */
-    [data-testid="stAppViewContainer"] { margin-right: 310px; }
     [data-testid="stMainBlockContainer"] {
         max-width: 1100px;
         padding-top: 2rem;
@@ -245,7 +258,7 @@ st.markdown(
         padding: 18px 20px;
         border-radius: 18px;
         border: 2px solid var(--borde);
-        background: var(--papel);
+        background: #E9DDC5;
         color: var(--cafe);
         font-size: 1rem;
         font-weight: 650;
@@ -253,7 +266,7 @@ st.markdown(
     }
     .map-card-button div[data-testid="stButton"] button:hover {
         border-color: var(--terracota);
-        background: #F1E2C6;
+        background: #E2D2B4;
         color: var(--terracota-oscuro);
     }
     .map-hint {
@@ -281,17 +294,18 @@ st.markdown(
     .right-card ul { margin-top: 6px; margin-bottom: 0; }
     @media (max-width: 800px) {
         [data-testid="stSidebar"] {
-            position: relative !important;
-            width: auto !important;
-            min-width: 0 !important;
-            max-width: none !important;
-            height: auto !important;
-            max-height: none !important;
-            box-shadow: none;
-            border-left: 0 !important;
-            border-bottom: 4px solid #D6B77A !important;
+            width: min(86vw, 310px) !important;
+            min-width: min(86vw, 310px) !important;
+            max-width: min(86vw, 310px) !important;
+            height: 100dvh !important;
         }
-        [data-testid="stAppViewContainer"] { margin-right: 0 !important; }
+        [data-testid="stMainBlockContainer"] {
+            padding-top: 3.5rem;
+        }
+        [data-testid="stIFrame"] iframe,
+        iframe {
+            max-width: 100% !important;
+        }
     }
     .module-card {
         background: var(--papel);
@@ -417,10 +431,8 @@ def tarjeta(titulo: str, texto: str, icono: str = "✦") -> None:
 
 
 def video_y_documento(video: dict) -> None:
-    numero = video["numero"]
     st.markdown(
-        f'<div class="module-card"><span class="module-number">SALA {numero:02d}</span>'
-        f'<h3>{html.escape(video["titulo"])}</h3></div>',
+        f'<div class="module-card"><h3>{html.escape(video["titulo"])}</h3></div>',
         unsafe_allow_html=True,
     )
 
