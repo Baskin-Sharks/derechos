@@ -158,6 +158,7 @@ st.markdown(
         color: var(--cafe);
     }
     [data-testid="stHeader"] { background: transparent; }
+
     /* Menú tipo panel desplegable: se abre/cierra con el control nativo de Streamlit. */
     [data-testid="stSidebar"] {
         position: fixed !important;
@@ -176,21 +177,30 @@ st.markdown(
         padding: 22px 16px !important;
         box-shadow: -8px 0 24px rgba(56,39,31,.18);
     }
-    /* Botón hamburguesa a la derecha, visible sobre el contenido. */
+
+    /* Menú hamburguesa fijo a la derecha, visible sobre el contenido. */
     [data-testid="stSidebarCollapsedControl"] {
         position: fixed !important;
         top: 12px !important;
         right: 12px !important;
         left: auto !important;
         z-index: 1000000 !important;
+        display: flex !important;
+        visibility: visible !important;
+        opacity: 1 !important;
         background: #65301F !important;
         border: 2px solid #D6B77A !important;
         border-radius: 10px !important;
         box-shadow: 0 2px 8px rgba(0,0,0,.18);
     }
+
+    /* Botón para cerrar el menú */
     [data-testid="stSidebarCollapseButton"] {
         margin-left: auto !important;
+        background: #65301F !important;
+        color: #FFF9ED !important;
     }
+
     [data-testid="stSidebar"] * { color: #FFF9ED !important; }
     [data-testid="stSidebar"] h2 { font-size: 1.35rem; }
     [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
@@ -248,6 +258,8 @@ st.markdown(
         margin-bottom: 12px;
     }
     .museum-card h3 { margin-top: 0; }
+
+    /* Cartas del mapa del museo */
     .map-card-button div[data-testid="stButton"] button {
         width: 100%;
         min-height: 142px;
@@ -256,18 +268,18 @@ st.markdown(
         text-align: left;
         display: block;
         padding: 18px 20px;
-        border-radius: 18px;
-        border: 2px solid var(--borde);
-        background: #E9DDC5;
-        color: var(--cafe);
+        border-radius: 18px !important;
+        border: 2px solid #C9B99B !important;
+        background: #E9DDC5 !important;
+        color: #38271F !important;
         font-size: 1rem;
         font-weight: 650;
         box-shadow: 0 3px 0 rgba(56,39,31,.08);
     }
     .map-card-button div[data-testid="stButton"] button:hover {
-        border-color: var(--terracota);
-        background: #E2D2B4;
-        color: var(--terracota-oscuro);
+        background: #F1D9A7 !important;
+        border-color: #87452F !important;
+        color: #38271F !important;
     }
     .map-hint {
         background: #38271F;
@@ -292,21 +304,6 @@ st.markdown(
     .right-card h4 { margin: 14px 0 4px 0; font-size: 1rem; }
     .right-card p { margin: 0; line-height: 1.6; }
     .right-card ul { margin-top: 6px; margin-bottom: 0; }
-    @media (max-width: 800px) {
-        [data-testid="stSidebar"] {
-            width: min(86vw, 310px) !important;
-            min-width: min(86vw, 310px) !important;
-            max-width: min(86vw, 310px) !important;
-            height: 100dvh !important;
-        }
-        [data-testid="stMainBlockContainer"] {
-            padding-top: 3.5rem;
-        }
-        [data-testid="stIFrame"] iframe,
-        iframe {
-            max-width: 100% !important;
-        }
-    }
     .module-card {
         background: var(--papel);
         border: 1px solid var(--borde);
@@ -358,6 +355,43 @@ st.markdown(
         padding: 16px;
         margin: 14px 0;
     }
+
+    /* Tarjetas de información del proyecto */
+    .info-card {
+        background: #E9DDC5;
+        border: 2px solid #C9B99B;
+        border-radius: 18px;
+        padding: 20px;
+        margin: 14px 0;
+        color: #38271F;
+    }
+    .info-card h3 {
+        color: #65301F;
+        margin-top: 0;
+    }
+    .info-card p,
+    .info-card li {
+        color: #38271F;
+        line-height: 1.7;
+    }
+
+    /* Tarjetas de documentos de la biblioteca */
+    .library-card {
+        background: #E9DDC5;
+        border: 2px solid #C9B99B;
+        border-radius: 18px;
+        padding: 18px 20px;
+        margin: 12px 0;
+        color: #38271F;
+    }
+    .library-card strong {
+        color: #65301F;
+    }
+    .library-card p {
+        margin: 6px 0 0 0;
+        color: #38271F;
+    }
+
     a { color: #71351F !important; }
     a:focus, button:focus, input:focus {
         outline: 3px solid #1F5D78 !important;
@@ -367,6 +401,22 @@ st.markdown(
         min-height: 44px;
     }
     [data-testid="stCaptionContainer"] p { color: #514337; }
+
+    @media (max-width: 800px) {
+        [data-testid="stSidebar"] {
+            width: min(86vw, 310px) !important;
+            min-width: min(86vw, 310px) !important;
+            max-width: min(86vw, 310px) !important;
+            height: 100dvh !important;
+        }
+        [data-testid="stMainBlockContainer"] {
+            padding-top: 3.5rem;
+        }
+        [data-testid="stIFrame"] iframe,
+        iframe {
+            max-width: 100% !important;
+        }
+    }
     @media (max-width: 640px) {
         [data-testid="stMainBlockContainer"] {
             padding-left: 1rem;
@@ -472,6 +522,7 @@ PAGINAS = [
     "Biblioteca",
     "Información del proyecto",
 ]
+
 
 def ir_a_sala(destino: str) -> None:
     st.session_state["pagina"] = destino
@@ -583,50 +634,50 @@ elif pagina == "Sala de derechos":
             "titulo": "Dignidad y trato respetuoso",
             "que": "La dignidad reconoce que toda persona merece respeto y consideración. En el contexto de género, implica no humillar, ridiculizar ni deshumanizar a alguien por su identidad o expresión.",
             "ejemplos": "Usar el nombre y los pronombres que la persona comunica; evitar comentarios invasivos sobre su cuerpo; no exigir que explique o justifique su identidad para recibir un trato respetuoso.",
-            "barrera": " burlas, lenguaje degradante, exposición no consentida de información personal o trato que convierte la identidad de alguien en motivo de vergüenza.",
-            "pasos": "Describe lo ocurrido con palabras concretas, identifica qué trato respetuoso solicitaste y considera buscar apoyo de una persona u organización de confianza."
+            "barrera": "Burlas, lenguaje degradante, exposición no consentida de información personal o trato que convierte la identidad de alguien en motivo de vergüenza.",
+            "pasos": "Describe lo ocurrido con palabras concretas, identifica qué trato respetuoso solicitaste y considera buscar apoyo de una persona u organización de confianza.",
         },
         {
             "titulo": "Igualdad y protección frente al discrimen",
             "que": "La igualdad parte de que las personas deben poder participar y acceder a servicios sin recibir un trato perjudicial por características personales. La evaluación legal de un caso depende del contexto y de las normas aplicables.",
             "ejemplos": "Que una persona pueda solicitar un servicio, participar en una actividad o ser considerada para una oportunidad sin que se le excluya mediante estereotipos sobre su género.",
             "barrera": "Reglas aplicadas de manera desigual, exclusiones sin explicación clara, comentarios estereotipados o requisitos que se usan para señalar a una persona.",
-            "pasos": "Anota la fecha, el lugar, la decisión comunicada y las razones ofrecidas. Guarda documentos pertinentes de forma segura y busca orientación sobre las protecciones aplicables."
+            "pasos": "Anota la fecha, el lugar, la decisión comunicada y las razones ofrecidas. Guarda documentos pertinentes de forma segura y busca orientación sobre las protecciones aplicables.",
         },
         {
             "titulo": "Acceso a la justicia",
             "que": "Se refiere a la posibilidad de conocer las opciones disponibles, recibir orientación, presentar una queja o reclamación cuando corresponda y ser escuchade mediante procedimientos justos.",
             "ejemplos": "Poder pedir información sobre un procedimiento, entender los pasos y plazos, conocer qué documentos se necesitan y solicitar acomodos de comunicación cuando estén disponibles.",
             "barrera": "Información confusa, formularios inaccesibles, miedo a recibir un trato irrespetuoso, falta de orientación o dificultad para identificar la entidad adecuada.",
-            "pasos": "Pide que expliquen el procedimiento y los plazos por escrito. Busca asistencia legal o comunitaria cualificada si no sabes qué vía corresponde."
+            "pasos": "Pide que expliquen el procedimiento y los plazos por escrito. Busca asistencia legal o comunitaria cualificada si no sabes qué vía corresponde.",
         },
         {
             "titulo": "Educación",
             "que": "La educación es un espacio de aprendizaje y participación. Un entorno educativo respetuoso procura que el estudiantado pueda aprender sin hostigamiento, humillación ni exclusión.",
             "ejemplos": "Acceso a materiales, actividades y servicios educativos; reglas claras contra el acoso; trato respetuoso en la comunicación cotidiana.",
             "barrera": "Hostigamiento, exclusión de actividades, divulgación innecesaria de información personal o falta de respuesta ante situaciones que afectan el aprendizaje.",
-            "pasos": "Identifica la política institucional aplicable, registra incidentes relevantes y pregunta cuál es el proceso confidencial para solicitar apoyo o presentar una preocupación."
+            "pasos": "Identifica la política institucional aplicable, registra incidentes relevantes y pregunta cuál es el proceso confidencial para solicitar apoyo o presentar una preocupación.",
         },
         {
             "titulo": "Información",
             "que": "Contar con información clara permite conocer opciones, entender procedimientos y tomar decisiones informadas. La información debe presentarse en lenguaje comprensible y en formatos accesibles siempre que sea posible.",
             "ejemplos": "Explicaciones sencillas de requisitos, acceso a documentos pertinentes y orientación sobre dónde verificar una norma o una política.",
             "barrera": "Información desactualizada, lenguaje excesivamente técnico, documentos inaccesibles o ausencia de instrucciones sobre los próximos pasos.",
-            "pasos": "Comprueba la fecha y la fuente del documento. Da prioridad a textos oficiales y solicita una explicación o formato accesible si lo necesitas."
+            "pasos": "Comprueba la fecha y la fuente del documento. Da prioridad a textos oficiales y solicita una explicación o formato accesible si lo necesitas.",
         },
         {
             "titulo": "Opinión y participación política",
             "que": "La participación cívica incluye expresar ideas, dialogar sobre asuntos públicos y participar en procesos comunitarios y políticos. El alcance de las protecciones concretas depende del contexto y de la normativa aplicable.",
             "ejemplos": "Compartir una opinión, participar en una reunión comunitaria, debatir políticas públicas o apoyar iniciativas sin ser objeto de intimidación por expresar una postura.",
             "barrera": "Amenazas, hostigamiento, censura informal o presión para ocultar una opinión mediante intimidación.",
-            "pasos": "Distingue entre desacuerdo y amenaza. Conserva evidencia de incidentes preocupantes y busca orientación si tu seguridad o participación está en riesgo."
+            "pasos": "Distingue entre desacuerdo y amenaza. Conserva evidencia de incidentes preocupantes y busca orientación si tu seguridad o participación está en riesgo.",
         },
         {
             "titulo": "Trabajo",
             "que": "El trabajo es un ámbito importante para la autonomía y la participación social. Un entorno laboral respetuoso requiere procesos claros y un trato profesional, sin humillación ni hostigamiento.",
             "ejemplos": "Procesos de contratación transparentes, comunicación respetuosa, criterios de evaluación relacionados con el trabajo y mecanismos para atender preocupaciones.",
             "barrera": "Comentarios degradantes, trato desigual, hostigamiento, divulgación innecesaria de información personal o decisiones laborales sin explicación.",
-            "pasos": "Conserva comunicaciones y documentos relevantes, revisa las políticas internas y busca orientación sobre las leyes y los procedimientos aplicables a tu situación."
+            "pasos": "Conserva comunicaciones y documentos relevantes, revisa las políticas internas y busca orientación sobre las leyes y los procedimientos aplicables a tu situación.",
         },
     ]
 
@@ -640,7 +691,7 @@ elif pagina == "Sala de derechos":
               <h4>Ejemplos en la vida diaria</h4>
               <p>{html.escape(item['ejemplos'])}</p>
               <h4>¿Qué podría ser una barrera?</h4>
-              <p>{html.escape(item['barrera'].lstrip())}</p>
+              <p>{html.escape(item['barrera'])}</p>
               <h4>¿Cómo orientarte?</h4>
               <p>{html.escape(item['pasos'])}</p>
             </article>
@@ -725,17 +776,31 @@ elif pagina == "Sala de reflexión":
 # ---------------------------------------------------------------------
 
 elif pagina == "Biblioteca":
-    encabezado("Archivo documental", "Biblioteca", "Los siete PDF disponibles en el repositorio del proyecto.")
+    encabezado(
+        "Archivo documental",
+        "Biblioteca",
+        "Los siete PDF disponibles en el repositorio del proyecto.",
+    )
+
     for video in VIDEOS:
-        st.markdown(f"**{video['tema_pdf']}**")
+        st.markdown(
+            f"""
+            <div class="library-card">
+                <strong>📚 {html.escape(video['tema_pdf'])}</strong>
+                <p>Documento: {html.escape(video['pdf'])}</p>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
         st.link_button(
             f"📄 Abrir {video['pdf']}",
             REPO_RAW + video["pdf"],
             use_container_width=True,
         )
+
     st.caption(
-        "Los documentos se alojan en GitHub. La disponibilidad depende del acceso "
-        "a internet y del servicio externo."
+        "Los documentos se alojan en GitHub. La disponibilidad depende "
+        "del acceso a internet y del servicio externo."
     )
 
 # ---------------------------------------------------------------------
@@ -744,38 +809,57 @@ elif pagina == "Biblioteca":
 
 elif pagina == "Información del proyecto":
     encabezado("Transparencia", "Información del proyecto")
-    st.subheader("Propósito")
-    st.write(
-        "Recurso educativo sobre derechos de las personas de género no conforme "
-        "en Puerto Rico. Su contenido busca facilitar el aprendizaje y la reflexión."
-    )
-    st.subheader("Privacidad")
+
     st.markdown(
         """
-        - No se solicita nombre, correo, cuenta ni ubicación.
-        - No hay formularios para publicar ni enviar respuestas.
-        - No se guardan perfiles, comentarios, progreso ni historial dentro de la app.
-        - La aplicación no incorpora analítica de comportamiento.
-        - Los videos se cargan desde YouTube y los PDF desde GitHub. Esos servicios
-          externos pueden procesar información técnica de conexión. El modo de
-          privacidad mejorada de YouTube reduce ciertos usos de datos, pero no
-          garantiza que no exista procesamiento por terceros.
-        """
+        <div class="info-card">
+            <h3>🏛️ Propósito</h3>
+            <p>
+            Recurso educativo sobre derechos de las personas de género
+            no conforme en Puerto Rico. Su contenido busca facilitar
+            el aprendizaje y la reflexión.
+            </p>
+        </div>
+
+        <div class="info-card">
+            <h3>🔒 Privacidad</h3>
+            <ul>
+                <li>No se solicita nombre, correo, cuenta ni ubicación.</li>
+                <li>No hay formularios para publicar ni enviar respuestas.</li>
+                <li>No se guardan perfiles, comentarios ni progreso.</li>
+                <li>No se incorpora analítica de comportamiento.</li>
+                <li>Los videos se cargan desde YouTube y los PDF desde GitHub.
+                Esos servicios externos pueden procesar información técnica
+                de conexión.</li>
+                <li>El modo de privacidad mejorada de YouTube reduce ciertos
+                usos de datos, pero no garantiza que no exista procesamiento
+                por terceros.</li>
+            </ul>
+        </div>
+
+        <div class="info-card">
+            <h3>♿ Accesibilidad</h3>
+            <ul>
+                <li>Diseño adaptable a pantallas pequeñas y grandes.</li>
+                <li>Texto legible y contraste alto.</li>
+                <li>Navegación mediante el menú lateral.</li>
+                <li>Subtítulos sujetos a la disponibilidad de YouTube.</li>
+                <li>Los PDF pueden tener barreras de accesibilidad si sus
+                documentos originales no están etiquetados o no incluyen
+                texto seleccionable.</li>
+            </ul>
+        </div>
+
+        <div class="info-card">
+            <h3>📖 Alcance educativo</h3>
+            <p>
+            Este recurso es educativo y no constituye asesoría legal.
+            Verifica las leyes, reglamentos y decisiones judiciales
+            en sus fuentes oficiales.
+            </p>
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
-    st.subheader("Accesibilidad")
-    st.markdown(
-        """
-        - Diseño adaptable a pantallas pequeñas y grandes.
-        - Texto de tamaño legible y contraste alto.
-        - Navegación por el menú lateral.
-        - Los videos dependen de las funciones de subtítulos disponibles en YouTube.
-        - Los PDF pueden tener barreras de accesibilidad si sus documentos originales
-          no están etiquetados o no incluyen texto seleccionable.
-        """
-    )
-    st.subheader("Alcance")
-    st.warning(
-        "Este recurso es educativo y no constituye asesoría legal. "
-        "Verifica las leyes, reglamentos y decisiones judiciales en sus fuentes oficiales."
-    )
+
     st.caption("Proyecto educativo · Puerto Rico")
