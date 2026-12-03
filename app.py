@@ -163,42 +163,113 @@ st.markdown(
     [data-testid="stHeader"] { background: transparent; }
 
     /* ---------- Menú lateral: panel desplegable a la derecha ---------- */
+    /* Variables de tamaño: computadora por defecto, celular más abajo. */
+    :root {
+        --menu-ancho: 320px;
+        --boton-menu: 48px;
+        --menu-margen: 12px;
+    }
+
+    /* Estado ABIERTO (computadora y celular): panel fijo a la derecha. */
     [data-testid="stSidebar"] {
         position: fixed !important;
         top: 0 !important;
         right: 0 !important;
         left: auto !important;
+        bottom: auto !important;
+        margin: 0 !important;
+        height: 100vh !important;
         height: 100dvh !important;
-        width: min(310px, 86vw) !important;
-        min-width: min(310px, 86vw) !important;
-        max-width: min(310px, 86vw) !important;
+        width: min(var(--menu-ancho), 88vw) !important;
+        min-width: min(var(--menu-ancho), 88vw) !important;
+        max-width: min(var(--menu-ancho), 88vw) !important;
         z-index: 999999 !important;
         overflow-y: auto !important;
+        overflow-x: hidden !important;
         background: #65301F !important;
         border-left: 4px solid #D6B77A !important;
         border-right: 0 !important;
-        padding: 22px 16px !important;
-        box-shadow: -8px 0 24px rgba(56,39,31,.18);
-        transition: transform .25s ease;
-    }
-    /* Cuando está cerrado, se esconde hacia la derecha (no a la izquierda). */
-    [data-testid="stSidebar"][aria-expanded="false"] {
-        transform: translateX(110%) !important;
-        visibility: hidden !important;
-        box-shadow: none !important;
+        padding: 0 !important;
+        box-shadow: -8px 0 24px rgba(56,39,31,.25);
+        transition: transform .25s ease, visibility .25s ease;
     }
     [data-testid="stSidebar"][aria-expanded="true"] {
         transform: translateX(0) !important;
         visibility: visible !important;
     }
+    /* Estado CERRADO: sale completamente por la derecha, sin asomarse. */
+    [data-testid="stSidebar"][aria-expanded="false"] {
+        transform: translateX(105%) !important;
+        visibility: hidden !important;
+        box-shadow: none !important;
+        border-left: 0 !important;
+    }
+    [data-testid="stSidebarContent"] {
+        height: 100% !important;
+        padding: 0 16px 24px 16px !important;
+    }
+    [data-testid="stSidebarUserContent"] {
+        padding-top: .5rem !important;
+    }
+    /* El ancho es fijo: se oculta el tirador de redimensionar. */
+    [data-testid="stSidebarResizeHandle"],
+    [data-testid="stSidebarResizer"] {
+        display: none !important;
+    }
 
-    /* Botón hamburguesa (☰) fijo arriba a la derecha, siempre visible. */
+    /* Botón de cerrar (✕) dentro del panel abierto, arriba a la derecha. */
+    [data-testid="stSidebarHeader"] {
+        display: flex !important;
+        justify-content: flex-end !important;
+        align-items: center !important;
+        padding: calc(var(--menu-margen) + env(safe-area-inset-top, 0px)) 0 4px 0 !important;
+        min-height: calc(var(--boton-menu) + var(--menu-margen)) !important;
+    }
+    [data-testid="stSidebarHeader"] > a,
+    [data-testid="stSidebarHeader"] [data-testid="stLogoLink"] {
+        display: none !important;
+    }
+    [data-testid="stSidebarCollapseButton"] {
+        margin-left: auto !important;
+    }
+    [data-testid="stSidebarCollapseButton"] button {
+        position: relative !important;
+        width: var(--boton-menu) !important;
+        height: var(--boton-menu) !important;
+        min-height: var(--boton-menu) !important;
+        border: 2px solid #D6B77A !important;
+        border-radius: 10px !important;
+        background: #87452F !important;
+        overflow: hidden;
+    }
+    [data-testid="stSidebarCollapseButton"] button * {
+        font-size: 0 !important;
+        color: transparent !important;
+        fill: transparent !important;
+    }
+    [data-testid="stSidebarCollapseButton"] button svg {
+        display: none !important;
+    }
+    [data-testid="stSidebarCollapseButton"] button::after {
+        content: "✕";
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #FFF9ED;
+        font-size: 1.3rem;
+        line-height: 1;
+        pointer-events: none;
+    }
+
+    /* Botón hamburguesa (☰): visible solo con el menú CERRADO. */
     [data-testid="stSidebarCollapsedControl"],
     [data-testid="collapsedControl"],
     [data-testid="stExpandSidebarButton"] {
         position: fixed !important;
-        top: 12px !important;
-        right: 12px !important;
+        top: calc(var(--menu-margen) + env(safe-area-inset-top, 0px)) !important;
+        right: calc(var(--menu-margen) + env(safe-area-inset-right, 0px)) !important;
         left: auto !important;
         bottom: auto !important;
         z-index: 1000000 !important;
@@ -206,13 +277,15 @@ st.markdown(
         visibility: visible !important;
         opacity: 1 !important;
         transform: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
         background: #65301F !important;
         border: 2px solid #D6B77A !important;
         border-radius: 10px !important;
         box-shadow: 0 2px 8px rgba(0,0,0,.25);
-        width: 48px !important;
-        height: 48px !important;
-        min-height: 48px !important;
+        width: var(--boton-menu) !important;
+        height: var(--boton-menu) !important;
+        min-height: var(--boton-menu) !important;
         align-items: center;
         justify-content: center;
         overflow: hidden;
@@ -243,8 +316,37 @@ st.markdown(
         line-height: 1;
         pointer-events: none;
     }
-    [data-testid="stSidebarCollapseButton"] {
-        margin-left: auto !important;
+    /* Con el menú abierto, la hamburguesa se oculta (queda la ✕ del panel). */
+    .stApp:has([data-testid="stSidebar"][aria-expanded="true"]) [data-testid="stSidebarCollapsedControl"],
+    .stApp:has([data-testid="stSidebar"][aria-expanded="true"]) [data-testid="collapsedControl"],
+    .stApp:has([data-testid="stSidebar"][aria-expanded="true"]) [data-testid="stExpandSidebarButton"] {
+        display: none !important;
+    }
+    /* La barra de herramientas de Streamlit se corre para no quedar bajo el botón. */
+    [data-testid="stToolbar"] {
+        margin-right: calc(var(--boton-menu) + var(--menu-margen)) !important;
+    }
+
+    /* Celular: panel casi a todo el ancho, botones táctiles de 44 px. */
+    @media (max-width: 800px) {
+        :root {
+            --menu-ancho: 300px;
+            --boton-menu: 44px;
+            --menu-margen: 10px;
+        }
+        [data-testid="stSidebar"] {
+            width: min(var(--menu-ancho), 86vw) !important;
+            min-width: min(var(--menu-ancho), 86vw) !important;
+            max-width: min(var(--menu-ancho), 86vw) !important;
+        }
+    }
+    /* Pantallas muy pequeñas. */
+    @media (max-width: 380px) {
+        [data-testid="stSidebar"] {
+            width: 90vw !important;
+            min-width: 90vw !important;
+            max-width: 90vw !important;
+        }
     }
 
     [data-testid="stSidebar"] * { color: #FFF9ED !important; }
@@ -392,14 +494,8 @@ st.markdown(
     .right-card p { margin: 0; line-height: 1.6; }
     .right-card ul { margin-top: 6px; margin-bottom: 0; }
     @media (max-width: 800px) {
-        [data-testid="stSidebar"] {
-            width: min(86vw, 310px) !important;
-            min-width: min(86vw, 310px) !important;
-            max-width: min(86vw, 310px) !important;
-            height: 100dvh !important;
-        }
         [data-testid="stMainBlockContainer"] {
-            padding-top: 3.5rem;
+            padding-top: 4rem;
         }
         [data-testid="stIFrame"] iframe,
         iframe {
