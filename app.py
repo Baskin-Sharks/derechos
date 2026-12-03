@@ -24,7 +24,7 @@ import streamlit.components.v1 as components
 
 REPO_RAW = (
     "https://raw.githubusercontent.com/Baskin-Sharks/derechos/"
-    "576449462471bf3cc93d5d02020b2b71c439ece8/Imagenes/"
+    "main/Imagenes/"
 )
 
 # Los videos se mantienen en el orden proporcionado por el equipo.
