@@ -194,15 +194,30 @@ st.markdown(
         transition: transform .25s ease, visibility .25s ease;
     }
     [data-testid="stSidebar"][aria-expanded="true"] {
+        display: block !important;
         transform: translateX(0) !important;
         visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
     }
     /* Estado CERRADO: sale completamente por la derecha, sin asomarse. */
-    [data-testid="stSidebar"][aria-expanded="false"] {
-        transform: translateX(105%) !important;
+    [data-testid="stSidebar"][aria-expanded="false"],
+    [data-testid="stSidebar"]:not([aria-expanded="true"]) {
+        display: none !important;
         visibility: hidden !important;
+        transform: translateX(110%) !important;
+        right: -120% !important;
+        width: 0 !important;
+        min-width: 0 !important;
+        max-width: 0 !important;
+        border: 0 !important;
         box-shadow: none !important;
-        border-left: 0 !important;
+        pointer-events: none !important;
+        opacity: 0 !important;
+    }
+    [data-testid="stSidebar"][aria-expanded="false"] *,
+    [data-testid="stSidebar"]:not([aria-expanded="true"]) * {
+        visibility: hidden !important;
     }
     [data-testid="stSidebarContent"] {
         height: 100% !important;
