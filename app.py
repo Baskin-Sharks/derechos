@@ -645,23 +645,68 @@ elif pagina == "Sala de derechos":
         },
     ]
 
-    for item in derechos:
-        st.markdown(
-            f"""
-            <article class="right-card">
-              <h3>⚖️ {html.escape(item['titulo'])}</h3>
-              <h4>¿Qué significa?</h4>
-              <p>{html.escape(item['que'])}</p>
-              <h4>Ejemplos en la vida diaria</h4>
-              <p>{html.escape(item['ejemplos'])}</p>
-              <h4>¿Qué podría ser una barrera?</h4>
-              <p>{html.escape(item['barrera'].lstrip())}</p>
-              <h4>¿Cómo orientarte?</h4>
-              <p>{html.escape(item['pasos'])}</p>
-            </article>
-            """,
-            unsafe_allow_html=True,
-        )
+    # Hotspots accesibles: botones nativos, sin JavaScript ni páginas nuevas.
+    st.markdown("### Explora los puntos interactivos")
+    st.caption("Selecciona un tema. Su explicación aparecerá aquí mismo, sin salir de esta sala.")
+
+    # Relación explícita entre cada tema y el video/PDF correspondiente.
+    video_por_tema = {
+        "Dignidad y trato respetuoso": 6,
+        "Acceso a la justicia": 4,
+        "Educación": 1,
+        "Información": 2,
+        "Opinión y participación política": 3,
+        "Trabajo": 5,
+    }
+
+    if "derecho_seleccionado" not in st.session_state:
+        st.session_state["derecho_seleccionado"] = 0
+
+    columnas_hotspots = st.columns(3)
+    for indice, item in enumerate(derechos):
+        with columnas_hotspots[indice % 3]:
+            st.markdown('<div class="map-card-button">', unsafe_allow_html=True)
+            st.button(
+                f"● {indice + 1:02d}  {item['titulo']}",
+                key=f"hotspot_derecho_{indice}",
+                use_container_width=True,
+                type="primary" if st.session_state["derecho_seleccionado"] == indice else "secondary",
+                on_click=lambda i=indice: st.session_state.update({"derecho_seleccionado": i}),
+            )
+            st.markdown("</div>", unsafe_allow_html=True)
+
+    seleccionado = derechos[st.session_state["derecho_seleccionado"]]
+    st.markdown(
+        f"""
+        <article class="right-card">
+          <h3>✦ {html.escape(seleccionado['titulo'])}</h3>
+          <h4>¿Qué significa?</h4>
+          <p>{html.escape(seleccionado['que'])}</p>
+          <h4>Ejemplos en la vida diaria</h4>
+          <p>{html.escape(seleccionado['ejemplos'])}</p>
+          <h4>¿Qué podría ser una barrera?</h4>
+          <p>{html.escape(seleccionado['barrera'].lstrip())}</p>
+          <h4>¿Cómo orientarte?</h4>
+          <p>{html.escape(seleccionado['pasos'])}</p>
+        </article>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    numero_video = video_por_tema.get(seleccionado["titulo"])
+    if numero_video is not None:
+        recurso = VIDEOS[numero_video]
+        enlace_video = f"https://www.youtube.com/watch?v={recurso['youtube_id']}"
+        enlace_pdf = REPO_RAW + recurso["pdf"]
+        col_video, col_pdf = st.columns(2)
+        with col_video:
+            st.link_button("▶ Ver video relacionado", enlace_video, use_container_width=True)
+        with col_pdf:
+            st.link_button("📄 Consultar PDF", enlace_pdf, use_container_width=True)
+    else:
+        st.info("Este tema es complementario y no tiene un video o PDF independiente asignado en la colección actual.")
+
+    st.caption("Puedes seleccionar otro punto cuando quieras. No se registra ni almacena tu selección.")
     st.caption(
         "Las explicaciones son educativas y generales; no constituyen una determinación "
         "legal sobre un caso particular. Verifica siempre la fuente y vigencia de cualquier norma."
